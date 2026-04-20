@@ -1,0 +1,263 @@
+- generic [ref=e3]:
+  - link "Skip to content" [ref=e4] [cursor=pointer]:
+    - /url: "#VPContent"
+  - banner:
+    - generic:
+      - generic:
+        - generic:
+          - link "Kimi Code Docs" [ref=e6] [cursor=pointer]:
+            - /url: /code/docs/en/
+            - generic [ref=e7]: Kimi Code Docs
+          - generic [ref=e8]:
+            - button "Search" [ref=e11] [cursor=pointer]:
+              - generic [ref=e14]: Search
+              - generic [ref=e15]: ⌘ K
+            - button "extra navigation" [ref=e17] [cursor=pointer]
+  - button "On this page" [ref=e22] [cursor=pointer]: On this page
+  - complementary [ref=e24]:
+    - navigation "Sidebar Navigation" [ref=e26]:
+      - generic [ref=e27]: Sidebar Navigation
+      - generic [ref=e29]:
+        - button "Kimi Code" [ref=e30]:
+          - heading "Kimi Code" [level=2] [ref=e32]
+        - generic [ref=e33]:
+          - link "Kimi Code Membership Benefits" [ref=e37] [cursor=pointer]:
+            - /url: /code/docs/en/
+            - paragraph [ref=e38]: Kimi Code Membership Benefits
+          - link "Benefit Description" [ref=e42] [cursor=pointer]:
+            - /url: /code/docs/en/benefits.html
+            - paragraph [ref=e43]: Benefit Description
+      - generic [ref=e45]:
+        - button "Kimi Code CLI Guide" [ref=e46]:
+          - heading "Kimi Code CLI Guide" [level=2] [ref=e48]
+        - generic [ref=e49]:
+          - link "Getting Started" [ref=e53] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/getting-started.html
+            - paragraph [ref=e54]: Getting Started
+          - link "Common Use Cases" [ref=e58] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/use-cases.html
+            - paragraph [ref=e59]: Common Use Cases
+          - link "Interaction and Input" [ref=e63] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/interaction.html
+            - paragraph [ref=e64]: Interaction and Input
+          - link "Sessions and Context" [ref=e68] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/sessions.html
+            - paragraph [ref=e69]: Sessions and Context
+          - link "Using in IDEs" [ref=e73] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/ides.html
+            - paragraph [ref=e74]: Using in IDEs
+          - link "Integrations with Tools" [ref=e78] [cursor=pointer]:
+            - /url: /code/docs/en/kimi-cli/guides/integrations.html
+            - paragraph [ref=e79]: Integrations with Tools
+          - link "Customization and More" [ref=e83] [cursor=pointer]:
+            - /url: https://moonshotai.github.io/kimi-cli/en/customization/mcp.html
+            - paragraph [ref=e84]: Customization and More
+      - generic [ref=e86]:
+        - button "Kimi Code for VS Code Guide" [ref=e87]:
+          - heading "Kimi Code for VS Code Guide" [level=2] [ref=e89]
+        - link "Getting Started" [ref=e94] [cursor=pointer]:
+          - /url: /code/docs/en/kimi-code-for-vscode/guides/getting-started.html
+          - paragraph [ref=e95]: Getting Started
+      - generic [ref=e97]:
+        - button "More" [ref=e98]:
+          - heading "More" [level=2] [ref=e100]
+        - link "Use in Third-Party Coding Agents" [ref=e105] [cursor=pointer]:
+          - /url: /code/docs/en/more/third-party-agents.html
+          - paragraph [ref=e106]: Use in Third-Party Coding Agents
+  - generic [ref=e111]:
+    - main [ref=e112]:
+      - generic [ref=e114]:
+        - heading "Use in Third-Party Coding Agents Permalink to “Use in Third-Party Coding Agents”" [level=1] [ref=e115]:
+          - text: Use in Third-Party Coding Agents
+          - link "Permalink to “Use in Third-Party Coding Agents”" [ref=e116] [cursor=pointer]:
+            - /url: "#use-in-third-party-coding-agents"
+            - text: "#"
+        - heading "Claude Code Permalink to “Claude Code”" [level=2] [ref=e117]:
+          - text: Claude Code
+          - link "Permalink to “Claude Code”" [ref=e118] [cursor=pointer]:
+            - /url: "#claude-code"
+            - text: "#"
+        - generic [ref=e119]:
+          - paragraph [ref=e120]: TIP
+          - paragraph [ref=e121]: In Claude Code, you can toggle Kimi K2 Thinking model by pressing the Tab key.
+        - heading "Install Claude Code Permalink to “Install Claude Code”" [level=3] [ref=e122]:
+          - text: Install Claude Code
+          - link "Permalink to “Install Claude Code”" [ref=e123] [cursor=pointer]:
+            - /url: "#install-claude-code"
+            - text: "#"
+        - paragraph [ref=e124]: If it is already installed, skip to the next section.
+        - heading "macOS and Linux Permalink to “macOS and Linux”" [level=4] [ref=e125]:
+          - text: macOS and Linux
+          - link "Permalink to “macOS and Linux”" [ref=e126] [cursor=pointer]:
+            - /url: "#macos-and-linux"
+            - text: "#"
+        - generic [ref=e127]:
+          - button "Copy Code" [ref=e128] [cursor=pointer]
+          - generic [ref=e129]: sh
+          - code [ref=e131]:
+            - generic [ref=e132]: "# Install nodejs on macOS and Linux"
+            - generic [ref=e133]: curl -fsSL https://fnm.vercel.app/install | bash
+            - generic [ref=e134]: "# Open a new terminal so fnm takes effect"
+            - generic [ref=e135]: fnm install 24.3.0
+            - generic [ref=e136]: fnm default 24.3.0
+            - generic [ref=e137]: fnm use 24.3.0
+            - generic [ref=e138]: "# Install claude-code"
+            - generic [ref=e139]: npm install -g @anthropic-ai/claude-code --registry=https://registry.npmmirror.com
+            - generic [ref=e140]: "# Initialize configuration"
+            - generic [ref=e141]: node --eval "
+            - generic [ref=e142]: const homeDir = os.homedir();
+            - generic [ref=e143]: const filePath = path.join(homeDir, '.claude.json');
+            - generic [ref=e144]: "if (fs.existsSync(filePath)) {"
+            - generic [ref=e145]: const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+            - generic [ref=e146]: "fs.writeFileSync(filePath, JSON.stringify({ ...content, hasCompletedOnboarding: true }, null, 2), 'utf-8');"
+            - generic [ref=e147]: "} else {"
+            - generic [ref=e148]: "fs.writeFileSync(filePath, JSON.stringify({ hasCompletedOnboarding: true }), 'utf-8');"
+            - generic [ref=e149]: "}\""
+        - blockquote [ref=e150]:
+          - paragraph [ref=e151]:
+            - text: If the terminal reports that
+            - code [ref=e152]: fnm
+            - text: is not found, please reopen the terminal window and try again.
+        - heading "Windows Permalink to “Windows”" [level=4] [ref=e153]:
+          - text: Windows
+          - link "Permalink to “Windows”" [ref=e154] [cursor=pointer]:
+            - /url: "#windows"
+            - text: "#"
+        - generic [ref=e155]:
+          - button "Copy Code" [ref=e156] [cursor=pointer]
+          - generic [ref=e157]: powershell
+          - code [ref=e159]:
+            - generic [ref=e160]: "# Open a PowerShell terminal in Windows Terminal"
+            - generic [ref=e161]: "# Install nodejs on Windows"
+            - generic [ref=e162]: "# Right-click the Windows button and click “Terminal”"
+            - generic [ref=e163]: "# Then run the following in order"
+            - generic [ref=e164]: "winget install --exact --source winget --id Git.Git # Or install Git via other methods, e.g., https://git-scm.com/install/windows"
+            - generic [ref=e165]: "winget install --exact --source winget --id OpenJS.NodeJS # Or install Node.js via other methods, e.g., https://nodejs.org/en/download"
+            - generic [ref=e166]: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+            - generic [ref=e167]: "# Close the terminal window and open a new one"
+            - generic [ref=e168]: "# Install claude-code"
+            - generic [ref=e169]: npm install -g @anthropic-ai/claude-code --registry=https://registry.npmmirror.com
+            - generic [ref=e170]: "# Initialize configuration"
+            - generic [ref=e171]: node --eval "
+            - generic [ref=e172]: const homeDir = os.homedir();
+            - generic [ref=e173]: const filePath = path.join(homeDir, '.claude.json');
+            - generic [ref=e174]: "if (fs.existsSync(filePath)) {"
+            - generic [ref=e175]: const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+            - generic [ref=e176]: "fs.writeFileSync(filePath, JSON.stringify({ ...content, hasCompletedOnboarding: true }, null, 2), 'utf-8');"
+            - generic [ref=e177]: "} else {"
+            - generic [ref=e178]: "fs.writeFileSync(filePath, JSON.stringify({ hasCompletedOnboarding: true }), 'utf-8');"
+            - generic [ref=e179]: "}\""
+        - heading "Configure the Kimi Code model Permalink to “Configure the Kimi Code model”" [level=3] [ref=e180]:
+          - text: Configure the Kimi Code model
+          - link "Permalink to “Configure the Kimi Code model”" [ref=e181] [cursor=pointer]:
+            - /url: "#configure-the-kimi-code-model"
+            - text: "#"
+        - paragraph [ref=e182]: After installing Claude Code, set environment variables as follows to use the Kimi Code model.
+        - heading "macOS and Linux Permalink to “macOS and Linux”" [level=4] [ref=e183]:
+          - text: macOS and Linux
+          - link "Permalink to “macOS and Linux”" [ref=e184] [cursor=pointer]:
+            - /url: "#macos-and-linux-1"
+            - text: "#"
+        - generic [ref=e185]:
+          - button "Copy Code" [ref=e186] [cursor=pointer]
+          - generic [ref=e187]: sh
+          - code [ref=e189]:
+            - generic [ref=e190]: export ANTHROPIC_BASE_URL=https://api.kimi.com/coding/
+            - generic [ref=e191]: "export ANTHROPIC_API_KEY=sk-kimi-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx # Fill in the API Key generated on the membership page"
+            - generic [ref=e192]: claude
+        - heading "Windows Permalink to “Windows”" [level=4] [ref=e193]:
+          - text: Windows
+          - link "Permalink to “Windows”" [ref=e194] [cursor=pointer]:
+            - /url: "#windows-1"
+            - text: "#"
+        - generic [ref=e195]:
+          - button "Copy Code" [ref=e196] [cursor=pointer]
+          - generic [ref=e197]: powershell
+          - code [ref=e199]:
+            - generic [ref=e200]: $env:ANTHROPIC_BASE_URL="https://api.kimi.com/coding/";
+            - generic [ref=e201]: "$env:ANTHROPIC_API_KEY=\"sk-kimi-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\" # Fill in the API Key generated on the membership page"
+            - generic [ref=e202]: claude
+        - heading "Verify that the environment variables are active Permalink to “Verify that the environment variables are active”" [level=4] [ref=e203]:
+          - text: Verify that the environment variables are active
+          - link "Permalink to “Verify that the environment variables are active”" [ref=e204] [cursor=pointer]:
+            - /url: "#verify-that-the-environment-variables-are-active"
+            - text: "#"
+        - paragraph [ref=e205]:
+          - text: After starting Claude Code, type
+          - code [ref=e206]: /status
+          - text: in the command input box to confirm the model status.
+        - paragraph [ref=e207]: You can now use Claude Code for development!
+        - heading "Roo Code Permalink to “Roo Code”" [level=2] [ref=e208]:
+          - text: Roo Code
+          - link "Permalink to “Roo Code”" [ref=e209] [cursor=pointer]:
+            - /url: "#roo-code"
+            - text: "#"
+        - heading "Install Roo Code Permalink to “Install Roo Code”" [level=3] [ref=e210]:
+          - text: Install Roo Code
+          - link "Permalink to “Install Roo Code”" [ref=e211] [cursor=pointer]:
+            - /url: "#install-roo-code"
+            - text: "#"
+        - paragraph [ref=e212]: If it is already installed, skip to the next section.
+        - list [ref=e213]:
+          - listitem [ref=e214]:
+            - text: Open VS Code and go to the Extensions view (
+            - code [ref=e215]: Cmd+Shift+X
+            - text: /
+            - code [ref=e216]: Ctrl+Shift+X
+            - text: ).
+          - listitem [ref=e217]:
+            - text: Search for
+            - code [ref=e218]: Roo Code
+            - text: and install the official Roo Code extension.
+          - listitem [ref=e219]: After installation, a Roo Code icon will appear in the Activity Bar. If it does not, restart VS Code.
+        - heading "Configure the Kimi Code model Permalink to “Configure the Kimi Code model”" [level=3] [ref=e220]:
+          - text: Configure the Kimi Code model
+          - link "Permalink to “Configure the Kimi Code model”" [ref=e221] [cursor=pointer]:
+            - /url: "#configure-the-kimi-code-model-1"
+            - text: "#"
+        - list [ref=e222]:
+          - listitem [ref=e223]: Open the Roo Code panel and go to Settings.
+          - listitem [ref=e224]:
+            - text: In Providers, select
+            - code [ref=e225]: OpenAI Compatible
+            - text: ", then fill in the fields as prompted:"
+            - list [ref=e226]:
+              - listitem [ref=e227]:
+                - strong [ref=e228]: Entrypoint
+                - text: ":"
+                - code [ref=e229]: https://api.kimi.com/coding/v1
+              - listitem [ref=e230]:
+                - strong [ref=e231]: API Key
+                - text: ": Enter the Kimi Code API Key retrieved from the membership page"
+              - listitem [ref=e232]:
+                - strong [ref=e233]: Model
+                - text: ":"
+                - code [ref=e234]: kimi-for-coding
+              - listitem [ref=e235]:
+                - strong [ref=e236]: Use legacy OpenAI API format
+                - text: ": ✅"
+              - listitem [ref=e237]:
+                - strong [ref=e238]: Enable streaming
+                - text: ": ✅"
+              - listitem [ref=e239]:
+                - strong [ref=e240]: Include max output tokens
+                - text: ": ✅"
+              - listitem [ref=e241]:
+                - strong [ref=e242]: Enable Reasoning Effort
+                - text: ：Medium
+              - listitem [ref=e243]:
+                - strong [ref=e244]: Max Output Tokens
+                - text: ": 32768"
+              - listitem [ref=e245]:
+                - strong [ref=e246]: Context Window Size
+                - text: ": 262144"
+          - listitem [ref=e247]: If you do not need browser automation, you can disable related options.
+          - listitem [ref=e248]: Save, return to the Roo Code main view, and create a new session to start using it.
+        - paragraph [ref=e249]: After configuration, you can invoke the Kimi Code model in Roo Code for coding and collaboration.
+    - contentinfo [ref=e250]:
+      - navigation "Pager" [ref=e251]:
+        - generic [ref=e252]: Pager
+        - link "Previous page Getting Started" [ref=e254] [cursor=pointer]:
+          - /url: /code/docs/en/kimi-code-for-vscode/guides/getting-started.html
+          - generic [ref=e255]: Previous page
+          - generic [ref=e256]: Getting Started

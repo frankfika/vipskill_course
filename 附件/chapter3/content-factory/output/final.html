@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rust Tokio 异步运行时入门实战：从零搭建高并发网络服务</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+            color: #333333;
+            background: #f5f5f5;
+            line-height: 1.8;
+            font-size: 16px;
+        }
+        article.post {
+            max-width: 800px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 48px 56px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        header h1 {
+            font-size: 32px;
+            color: #1a1a2e;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+        .meta {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .meta .date { margin-right: 16px; }
+        .content h2 {
+            font-size: 24px;
+            color: #1a1a2e;
+            margin: 36px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #667eea;
+        }
+        .content h3 {
+            font-size: 20px;
+            color: #1a1a2e;
+            margin: 28px 0 12px;
+        }
+        .content p {
+            margin-bottom: 16px;
+        }
+        .content a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .content a:hover { text-decoration: underline; }
+        .content img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 20px auto;
+            display: block;
+        }
+        .content pre {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid #e9ecef;
+        }
+        .content code {
+            font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, monospace;
+            font-size: 14px;
+        }
+        .content p code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .content ul, .content ol {
+            margin: 12px 0 16px 24px;
+        }
+        .content li { margin-bottom: 6px; }
+        /* 简易语法高亮 */
+        .kw { color: #d73a49; }
+        .str { color: #032f62; }
+        .cmt { color: #6a737d; font-style: italic; }
+        .fn { color: #6f42c1; }
+        .num { color: #005cc5; }
+        .mac { color: #e36209; }
+        footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+        }
+        @media (max-width: 640px) {
+            article.post { padding: 24px 16px; margin: 16px; }
+            header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <article class="post">
+        <header>
+            <h1>Rust Tokio 异步运行时入门实战：从零搭建高并发网络服务</h1>
+            <div class="meta">
+                <span class="date">2026-04-20</span>
+                <span class="author">AI 内容工厂</span>
+            </div>
+        </header>
+        <div class="content">
+
+<p>你有没有遇到过这种情况：写了一个 Rust 网络服务，每来一个请求就开一个线程处理，结果并发一上来，内存直接爆了？这就是典型的阻塞 I/O 困境。今天我们用 Tokio 来解决它。</p>
+
+<img src="images/img_01.svg" alt="异步编程概念图：多个任务在单线程上交替执行">
+
+<h2>为什么 Rust 需要异步？</h2>
+
+<p>先看一个最简单的阻塞场景。假设你要同时处理 1000 个 TCP 连接：</p>
+
+<pre><code><span class="kw">use</span> std::net::TcpListener;
+<span class="kw">use</span> std::thread;
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> listener = TcpListener::<span class="fn">bind</span>(<span class="str">"127.0.0.1:8080"</span>).<span class="fn">unwrap</span>();
+
+    <span class="kw">for</span> stream <span class="kw">in</span> listener.<span class="fn">incoming</span>() {
+        <span class="kw">let</span> stream = stream.<span class="fn">unwrap</span>();
+        <span class="cmt">// 每个连接开一个线程 —— 1000 个连接就是 1000 个线程</span>
+        thread::<span class="fn">spawn</span>(<span class="kw">move</span> || {
+            <span class="fn">handle_connection</span>(stream);
+        });
+    }
+}</code></pre>
+
+<p>每个线程默认占用 2-8MB 栈空间。1000 个线程就是 2-8GB 内存，光是栈就吃掉了。而且线程切换的开销也不小。</p>
+
+<p>异步编程的思路完全不同：用少量线程（通常等于 CPU 核心数）处理大量并发任务。每个任务在等待 I/O 时主动让出执行权，让其他任务先跑。这就像餐厅服务员不会站在厨房门口等菜做好，而是先去招呼其他桌的客人。</p>
+
+<h2>async/await 语法速览</h2>
+
+<p>Rust 的异步语法很直观。在函数前加 <code>async</code>，在需要等待的地方加 <code>.await</code>：</p>
+
+<pre><code><span class="cmt">// 普通函数</span>
+<span class="kw">fn</span> <span class="fn">fetch_data</span>() -> String {
+    <span class="cmt">// 阻塞等待</span>
+    <span class="kw">let</span> response = <span class="fn">blocking_http_get</span>(<span class="str">"https://api.example.com/data"</span>);
+    response.<span class="fn">text</span>()
+}
+
+<span class="cmt">// 异步函数</span>
+<span class="kw">async fn</span> <span class="fn">fetch_data</span>() -> String {
+    <span class="cmt">// 非阻塞等待，等待期间其他任务可以执行</span>
+    <span class="kw">let</span> response = reqwest::<span class="fn">get</span>(<span class="str">"https://api.example.com/data"</span>).<span class="kw">await</span>.<span class="fn">unwrap</span>();
+    response.<span class="fn">text</span>().<span class="kw">await</span>.<span class="fn">unwrap</span>()
+}</code></pre>
+
+<p>关键概念：<code>async fn</code> 返回的不是直接的结果，而是一个 <code>Future</code>。Future 就像一张"提货单"——它代表一个将来会完成的计算。只有当你 <code>.await</code> 它时，才会真正开始执行。</p>
+
+<pre><code><span class="kw">async fn</span> <span class="fn">hello</span>() -> String {
+    <span class="str">"Hello, async world!"</span>.<span class="fn">to_string</span>()
+}
+
+<span class="cmt">// 调用 hello() 不会执行函数体，只是创建了一个 Future</span>
+<span class="kw">let</span> future = <span class="fn">hello</span>();
+
+<span class="cmt">// .await 才会真正执行</span>
+<span class="kw">let</span> result = future.<span class="kw">await</span>;</code></pre>
+
+<h2>Tokio 运行时核心概念</h2>
+
+<p>Rust 标准库只提供了 <code>Future</code> trait 的定义，但不包含运行时。你需要一个异步运行时来驱动 Future 执行，Tokio 是目前最主流的选择。</p>
+
+<p>先在 <code>Cargo.toml</code> 里添加依赖：</p>
+
+<pre><code><span class="cmt">[dependencies]</span>
+tokio = { version = <span class="str">"1"</span>, features = [<span class="str">"full"</span>] }</code></pre>
+
+<img src="images/img_02.svg" alt="Tokio 运行时架构：调度器、任务队列、I/O 驱动的关系">
+
+<h3>启动运行时</h3>
+
+<p>最简单的方式是用 <code>#[tokio::main]</code> 宏：</p>
+
+<pre><code><span class="mac">#[tokio::main]</span>
+<span class="kw">async fn</span> <span class="fn">main</span>() {
+    <span class="mac">println!</span>(<span class="str">"Hello from Tokio!"</span>);
+}</code></pre>
+
+<h3>用 spawn 创建并发任务</h3>
+
+<p><code>tokio::spawn</code> 是创建并发任务的核心 API：</p>
+
+<pre><code><span class="kw">use</span> tokio::time::{sleep, Duration};
+
+<span class="mac">#[tokio::main]</span>
+<span class="kw">async fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> task1 = tokio::<span class="fn">spawn</span>(<span class="kw">async</span> {
+        <span class="fn">sleep</span>(Duration::<span class="fn">from_secs</span>(<span class="num">1</span>)).<span class="kw">await</span>;
+        <span class="mac">println!</span>(<span class="str">"任务 1 完成"</span>);
+        <span class="num">1</span>
+    });
+
+    <span class="kw">let</span> task2 = tokio::<span class="fn">spawn</span>(<span class="kw">async</span> {
+        <span class="fn">sleep</span>(Duration::<span class="fn">from_secs</span>(<span class="num">2</span>)).<span class="kw">await</span>;
+        <span class="mac">println!</span>(<span class="str">"任务 2 完成"</span>);
+        <span class="num">2</span>
+    });
+
+    <span class="kw">let</span> (r1, r2) = <span class="mac">tokio::join!</span>(task1, task2);
+    <span class="mac">println!</span>(<span class="str">"结果: {:?}, {:?}"</span>, r1, r2);
+}</code></pre>
+
+<h3>用 channel 在任务间通信</h3>
+
+<pre><code><span class="kw">use</span> tokio::sync::mpsc;
+
+<span class="mac">#[tokio::main]</span>
+<span class="kw">async fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> (tx, <span class="kw">mut</span> rx) = mpsc::<span class="fn">channel</span>(<span class="num">32</span>);
+
+    <span class="kw">let</span> producer = tokio::<span class="fn">spawn</span>(<span class="kw">async move</span> {
+        <span class="kw">for</span> i <span class="kw">in</span> <span class="num">0</span>..<span class="num">5</span> {
+            tx.<span class="fn">send</span>(<span class="mac">format!</span>(<span class="str">"消息 {}"</span>, i)).<span class="kw">await</span>.<span class="fn">unwrap</span>();
+        }
+    });
+
+    <span class="kw">let</span> consumer = tokio::<span class="fn">spawn</span>(<span class="kw">async move</span> {
+        <span class="kw">while let</span> Some(msg) = rx.<span class="fn">recv</span>().<span class="kw">await</span> {
+            <span class="mac">println!</span>(<span class="str">"收到: {}"</span>, msg);
+        }
+    });
+
+    <span class="kw">let</span> _ = <span class="mac">tokio::join!</span>(producer, consumer);
+}</code></pre>
+
+<h2>实战：用 Tokio 写一个并发 TCP Echo Server</h2>
+
+<p>把前面学的串起来，写一个能处理大量并发连接的 echo server：</p>
+
+<pre><code><span class="kw">use</span> tokio::net::TcpListener;
+<span class="kw">use</span> tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+<span class="mac">#[tokio::main]</span>
+<span class="kw">async fn</span> <span class="fn">main</span>() -> Result&lt;(), Box&lt;<span class="kw">dyn</span> std::error::Error&gt;&gt; {
+    <span class="kw">let</span> listener = TcpListener::<span class="fn">bind</span>(<span class="str">"127.0.0.1:8080"</span>).<span class="kw">await</span>?;
+    <span class="mac">println!</span>(<span class="str">"Echo server 启动，监听 127.0.0.1:8080"</span>);
+
+    <span class="kw">loop</span> {
+        <span class="kw">let</span> (<span class="kw">mut</span> socket, addr) = listener.<span class="fn">accept</span>().<span class="kw">await</span>?;
+
+        tokio::<span class="fn">spawn</span>(<span class="kw">async move</span> {
+            <span class="kw">let mut</span> buf = [<span class="num">0</span>; <span class="num">1024</span>];
+            <span class="kw">loop</span> {
+                <span class="kw">let</span> n = <span class="kw">match</span> socket.<span class="fn">read</span>(&amp;<span class="kw">mut</span> buf).<span class="kw">await</span> {
+                    Ok(<span class="num">0</span>) =&gt; <span class="kw">return</span>,
+                    Ok(n) =&gt; n,
+                    Err(_) =&gt; <span class="kw">return</span>,
+                };
+                <span class="kw">if let</span> Err(_) = socket.<span class="fn">write_all</span>(&amp;buf[..n]).<span class="kw">await</span> {
+                    <span class="kw">return</span>;
+                }
+            }
+        });
+    }
+}</code></pre>
+
+<p>对比开头的阻塞版本：这里用 <code>tokio::spawn</code> 替代了 <code>thread::spawn</code>，每个任务只占几百字节内存。处理 10000 个并发连接也毫无压力。</p>
+
+<img src="images/img_03.svg" alt="性能对比：线程模型 vs 异步模型在不同并发数下的内存占用">
+
+<h2>常见坑与最佳实践</h2>
+
+<h3>坑 1：在 async 里调用阻塞操作</h3>
+
+<pre><code><span class="cmt">// ❌ 错误：阻塞操作会卡住整个运行时线程</span>
+<span class="kw">async fn</span> <span class="fn">bad_example</span>() {
+    std::thread::<span class="fn">sleep</span>(std::time::Duration::<span class="fn">from_secs</span>(<span class="num">5</span>));
+}
+
+<span class="cmt">// ✅ 正确：用 spawn_blocking 包装</span>
+<span class="kw">async fn</span> <span class="fn">good_example</span>() {
+    tokio::task::<span class="fn">spawn_blocking</span>(|| {
+        std::thread::<span class="fn">sleep</span>(std::time::Duration::<span class="fn">from_secs</span>(<span class="num">5</span>));
+    }).<span class="kw">await</span>.<span class="fn">unwrap</span>();
+}</code></pre>
+
+<h3>坑 2：Send 约束</h3>
+
+<pre><code><span class="cmt">// ❌ Rc 不是 Send</span>
+<span class="kw">use</span> std::rc::Rc;
+<span class="kw">let</span> data = Rc::<span class="fn">new</span>(<span class="num">42</span>);
+
+<span class="cmt">// ✅ 用 Arc 替代</span>
+<span class="kw">use</span> std::sync::Arc;
+<span class="kw">let</span> data = Arc::<span class="fn">new</span>(<span class="num">42</span>);</code></pre>
+
+<h3>坑 3：错误处理</h3>
+
+<p>推荐用 <code>anyhow</code> 简化异步代码的错误处理：</p>
+
+<pre><code><span class="kw">use</span> anyhow::Result;
+
+<span class="kw">async fn</span> <span class="fn">fetch_and_process</span>() -> Result&lt;String&gt; {
+    <span class="kw">let</span> response = reqwest::<span class="fn">get</span>(<span class="str">"https://api.example.com/data"</span>).<span class="kw">await</span>?;
+    <span class="kw">let</span> text = response.<span class="fn">text</span>().<span class="kw">await</span>?;
+    Ok(text.<span class="fn">to_uppercase</span>())
+}</code></pre>
+
+<h2>总结</h2>
+
+<p>今天我们从"为什么需要异步"出发，学习了 Rust 的 async/await 语法、Tokio 运行时的核心概念，最后写了一个能处理大量并发连接的 echo server。核心要点：</p>
+
+<ol>
+<li>异步不是多线程，而是用少量线程高效处理大量 I/O 任务</li>
+<li><code>async fn</code> 返回 Future，<code>.await</code> 驱动执行</li>
+<li><code>tokio::spawn</code> 创建并发任务，<code>channel</code> 在任务间通信</li>
+<li>避免在 async 里做阻塞操作，注意 Send 约束</li>
+</ol>
+
+<p>下一步建议：试着把 echo server 改成一个简单的 HTTP server，或者用 <code>axum</code> 框架快速搭建一个 REST API。</p>
+
+        </div>
+        <footer>
+            <p>由 AI 内容工厂自动生成</p>
+        </footer>
+    </article>
+</body>
+</html>

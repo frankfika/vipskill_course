@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4-2 开发你的第一个 Skill</title>
+<style>
+  @font-face {
+    font-family: 'Noto Sans SC';
+    src: url('NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+  }
+  :root {
+    --bg: #FFFFFF;
+    --bg-page: #F8FAFC;
+    --bg-blue: #EFF6FF;
+    --bg-purple: #FDF4FF;
+    --bg-green: #ECFDF5;
+    --bg-pink: #FCE7F3;
+    --bg-gray: #F9FAFB;
+    --bg-dark: #111827;
+    --blue-500: #3B82F6;
+    --blue-600: #2563EB;
+    --blue-700: #1D4ED8;
+    --purple-500: #9333EA;
+    --pink-500: #DB2777;
+    --green-500: #059669;
+    --red-500: #EF4444;
+    --orange-500: #F97316;
+    --text-900: #111827;
+    --text-700: #374151;
+    --text-500: #6B7280;
+    --text-400: #9CA3AF;
+    --border: #E5E7EB;
+    --border-light: #F3F4F6;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    font-family: 'Noto Sans SC', -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-900);
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 100vw; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    scroll-snap-align: start; position: relative; overflow: hidden;
+    background: var(--bg); padding: 40px 0;
+  }
+  .slide-inner { width: min(1200px, 90vw); position: relative; z-index: 2; }
+  h1 { font-size: clamp(2rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: var(--text-900); }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-900); }
+  h3 { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 600; line-height: 1.35; color: var(--text-900); }
+  p, li { font-size: clamp(0.85rem, 1.2vw, 1.05rem); line-height: 1.7; color: var(--text-500); }
+  .text-blue { color: var(--blue-600); }
+  .text-purple { color: var(--purple-500); }
+  .text-pink { color: var(--pink-500); }
+  .text-green { color: var(--green-500); }
+  .text-red { color: var(--red-500); }
+  .text-orange { color: var(--orange-500); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+  .tag-blue { background: var(--bg-blue); color: var(--blue-600); }
+  .tag-purple { background: var(--bg-purple); color: var(--purple-500); }
+  .tag-green { background: var(--bg-green); color: var(--green-500); }
+  .tag-pink { background: var(--bg-pink); color: var(--pink-500); }
+  .tag-gray { background: var(--bg-gray); color: var(--text-500); }
+  .tag-dark { background: var(--bg-dark); color: white; }
+  .tag-red { background: #FEE2E2; color: var(--red-500); animation: pulse-live 2s infinite; }
+  .tag-red::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red-500); animation: blink 1.5s infinite; }
+  @keyframes pulse-live { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.2); } 50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); } }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); transition: all 0.25s ease; }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .card-grid { display: grid; gap: 16px; }
+  .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; color: white; flex-shrink: 0; }
+  .vs-container { display: grid; grid-template-columns: 1fr auto 1fr; gap: 32px; align-items: stretch; }
+  .vs-divider { width: 1px; background: var(--border); position: relative; }
+  .vs-divider::after { content: 'VS'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg); padding: 8px 6px; font-size: 0.65rem; font-weight: 800; color: var(--text-400); letter-spacing: 0.1em; }
+  .quote-bar { position: relative; padding-left: 28px; }
+  .quote-bar::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: linear-gradient(to bottom, var(--blue-500), var(--purple-500)); }
+  .deco { position: absolute; border-radius: 50%; opacity: 0.5; pointer-events: none; z-index: 0; }
+  .page-num { position: absolute; bottom: 24px; right: 32px; font-size: 0.72rem; color: var(--text-400); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .section-label { position: absolute; top: 28px; right: 32px; font-size: 0.72rem; color: var(--text-400); font-weight: 500; }
+  .slide-nav { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; z-index: 100; }
+  .slide-nav a { width: 5px; height: 5px; border-radius: 50%; background: var(--border); transition: all 0.3s; display: block; }
+  .slide-nav a:hover, .slide-nav a.active { background: var(--blue-500); transform: scale(1.6); }
+  .stagger > * { opacity: 0; transform: translateY(16px); animation: fadeUp 0.5s ease forwards; }
+  .stagger > *:nth-child(1) { animation-delay: 0s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.08s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.2s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.25s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.3s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.35s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.4s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .code-block { background: var(--bg-dark); border-radius: var(--radius-sm); padding: 24px 28px; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; font-size: 0.88rem; line-height: 1.8; color: #E5E7EB; overflow-x: auto; position: relative; }
+  .code-block .comment { color: #6B7280; }
+  .code-block .keyword { color: #93C5FD; }
+  .code-block .string { color: #86EFAC; }
+  .code-block .key { color: #FDE68A; }
+  .code-block .heading { color: #C4B5FD; font-weight: 600; }
+  .code-block .emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; }
+  .code-label { position: absolute; top: 12px; right: 16px; font-size: 0.68rem; color: var(--text-400); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+  .pill { display: inline-block; padding: 7px 16px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg); color: var(--text-700); box-shadow: var(--shadow-sm); }
+  .timeline { display: flex; align-items: flex-start; gap: 0; justify-content: center; position: relative; }
+  .timeline-step { flex: 1; text-align: center; position: relative; padding: 0 10px; }
+  .timeline-step::after { content: ''; position: absolute; top: 26px; right: 0; width: calc(100% - 52px); height: 2px; background: linear-gradient(90deg, var(--blue-500), var(--purple-500)); transform: translateX(50%); opacity: 0.3; }
+  .timeline-step:last-child::after { display: none; }
+  .timeline-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 10px; position: relative; z-index: 2; }
+  @media (max-width: 768px) {
+    .card-grid-2, .card-grid-3 { grid-template-columns: 1fr; }
+    .vs-container { grid-template-columns: 1fr; }
+    .vs-divider { width: 100%; height: 1px; }
+    .timeline { flex-direction: column; gap: 14px; }
+    .timeline-step::after { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="slide-nav" id="slideNav"></nav>
+
+<!-- ===== S1: 封面 ===== -->
+<section class="slide" id="s1" style="background: var(--bg-blue);">
+  <div class="deco" style="width:400px;height:400px;background:rgba(59,130,246,0.08);top:-100px;right:-80px;"></div>
+  <div class="deco" style="width:300px;height:300px;background:rgba(147,51,234,0.06);bottom:-60px;left:-60px;"></div>
+  <div class="slide-inner stagger" style="text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:12px;background:white;padding:10px 28px;border-radius:100px;box-shadow:var(--shadow);margin-bottom:28px;">
+      <span style="background:var(--blue-500);color:white;padding:4px 14px;border-radius:8px;font-size:1.2rem;font-weight:800;">4-2</span>
+      <span style="font-size:0.9rem;font-weight:600;color:var(--text-700);">AI Agent Skills · 第2节</span>
+    </div>
+    <h1 style="font-size:clamp(2.5rem,5.5vw,4rem);margin-bottom:16px;color:var(--text-900);">
+      开发你的第一个 Skill
+    </h1>
+    <p style="font-size:clamp(1rem,1.6vw,1.3rem);color:var(--text-500);margin-bottom:28px;">
+      两种方式，从手动到自动
+    </p>
+    <p style="font-size:0.95rem;color:var(--text-700);font-weight:500;margin-bottom:32px;">
+      讲师：陈放
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <span class="pill">code-explainer Skill（手动）</span>
+      <span class="pill">weather-outfit Skill（skill-creator）</span>
+    </div>
+  </div>
+  <span class="page-num">01 / 20</span>
+</section>
+
+<!-- ===== S2: 先看终局 ===== -->
+<section class="slide" id="s2">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🎯 先看终局</span>
+    <h2 style="margin-bottom:28px">今天你会做出这两个 Skill</h2>
+    <div class="vs-container">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:12px;color:var(--blue-600)">成果 1：代码解释器</h3>
+        <div style="background:var(--bg-gray);border-radius:10px;padding:16px;margin-bottom:12px">
+          <p style="font-family:monospace;font-size:0.85rem;color:var(--text-700)">~/.claude/skills/code-explainer/<br>&nbsp;&nbsp;SKILL.md</p>
+        </div>
+        <p>一个文件，3 分钟写完</p>
+        <span class="tag tag-green" style="margin-top:12px">手动编写</span>
+      </div>
+      <div class="vs-divider"></div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:12px;color:var(--purple-500)">成果 2：天气穿搭助手</h3>
+        <div style="background:var(--bg-gray);border-radius:10px;padding:16px;margin-bottom:12px">
+          <p style="font-family:monospace;font-size:0.85rem;color:var(--text-700)">~/.claude/skills/weather-outfit/<br>&nbsp;&nbsp;SKILL.md<br>&nbsp;&nbsp;scripts/get_weather.py<br>&nbsp;&nbsp;references/outfit-rules.md</p>
+        </div>
+        <p>三个文件，skill-creator 10 分钟生成</p>
+        <span class="tag tag-purple" style="margin-top:12px">skill-creator 生成</span>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:28px">
+      <p style="color:var(--text-700);font-weight:600">Skill 的门槛比你想象的低——先理解原理，再用工具提效。</p>
+    </div>
+  </div>
+  <span class="page-num">02 / 20</span>
+</section>
+
+<!-- ===== S3: Skill 的最小结构 ===== -->
+<section class="slide" id="s3">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">📦 结构</span>
+    <h2 style="margin-bottom:28px">Skill 的最小结构</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--blue-600);margin-bottom:16px">最小 Skill</h3>
+        <div class="code-block" style="font-size:1.1rem;line-height:2.2">
+          <span class="comment">~/.claude/skills/</span><br>
+          <span class="string">my-skill/</span><br>
+          &nbsp;&nbsp;<span class="key">SKILL.md</span> <span class="comment">← 就这一个文件</span>
+        </div>
+        <p style="margin-top:16px;color:var(--text-700);font-weight:500">一个文件夹 + 一个 SKILL.md = 可用的 Skill</p>
+      </div>
+      <div class="vs-divider" style="--vs-text:'→'"></div>
+      <div>
+        <h3 style="color:var(--text-400);margin-bottom:16px">完整 Skill <span style="font-size:0.8rem;font-weight:400">（可选）</span></h3>
+        <div class="code-block" style="font-size:1rem;line-height:2">
+          <span class="string">my-skill/</span><br>
+          &nbsp;&nbsp;<span class="key">SKILL.md</span><br>
+          &nbsp;&nbsp;<span class="comment">scripts/</span> <span class="comment">← 可选</span><br>
+          &nbsp;&nbsp;<span class="comment">references/</span> <span class="comment">← 可选</span><br>
+          &nbsp;&nbsp;<span class="comment">assets/</span> <span class="comment">← 可选</span>
+        </div>
+        <p style="margin-top:16px;color:var(--text-500)">先从最简开始，够用了再加东西</p>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:28px">
+      <p style="color:var(--text-700);font-weight:600">就这？对，就这。先跑起来再说。</p>
+    </div>
+  </div>
+  <span class="page-num">03 / 20</span>
+</section>
+
+<!-- ===== S4: SKILL.md 的两个核心部分 ===== -->
+<section class="slide" id="s4">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">🧩 核心</span>
+    <h2 style="margin-bottom:28px">SKILL.md 的两个核心部分</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:12px;color:var(--blue-600)">Frontmatter — 触发开关</h3>
+        <div class="code-block" style="font-size:0.85rem">
+          <span class="comment">---</span><br>
+          <span class="key">name:</span> <span class="string">code-explainer</span><br>
+          <span class="key">description:</span> <span class="string">|</span><br>
+          &nbsp;&nbsp;<span class="string">当用户请求解释代码时触发...</span><br>
+          <span class="comment">---</span>
+        </div>
+        <p style="margin-top:12px"><strong style="color:var(--blue-600)">description</strong> 是最关键的字段——它决定 Skill 什么时候被触发</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:12px;color:var(--purple-500)">正文 — 执行逻辑</h3>
+        <div class="code-block" style="font-size:0.85rem">
+          <span class="heading"># 代码解释器</span><br><br>
+          <span class="heading">## 工作流程</span><br>
+          <span class="string">1. 识别代码语言</span><br>
+          <span class="string">2. 逐层解释</span><br><br>
+          <span class="heading">## 输出格式</span><br>
+          <span class="string">概览 → 逐行解析 → 要点</span>
+        </div>
+        <p style="margin-top:12px">工作流程 + 输出格式 + 注意事项</p>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">04 / 20</span>
+</section>
+
+<!-- ===== S5: description 的写法 ===== -->
+<section class="slide" id="s5">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">💡 关键</span>
+    <h2 style="margin-bottom:28px">description 怎么写</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:16px">✅ 好的写法</h3>
+        <div class="code-block" style="border:2px solid var(--green-500)">
+          <span class="key">description:</span> <span class="string">|</span><br>
+          &nbsp;&nbsp;<span class="string">当用户请求解释代码、</span><br>
+          &nbsp;&nbsp;<span class="string">说明代码逻辑、</span><br>
+          &nbsp;&nbsp;<span class="string">分析代码含义时触发。</span><br>
+          &nbsp;&nbsp;<span class="string">触发词包括：</span><br>
+          &nbsp;&nbsp;<span class="string">解释这段代码、</span><br>
+          &nbsp;&nbsp;<span class="string">这段代码什么意思、</span><br>
+          &nbsp;&nbsp;<span class="string">帮我看看这段代码。</span>
+        </div>
+        <p style="margin-top:12px;color:var(--green-500);font-weight:600">写"用户会怎么说"</p>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--red-500);margin-bottom:16px">❌ 不好的写法</h3>
+        <div class="code-block" style="border:2px solid var(--red-500)">
+          <span class="key">description:</span> <span class="string">|</span><br>
+          &nbsp;&nbsp;<span class="string">一个代码解释工具。</span>
+        </div>
+        <p style="margin-top:12px;color:var(--red-500);font-weight:600">只写功能描述，触发率低</p>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:28px">
+      <p style="color:var(--text-700);font-weight:600">原则：覆盖多种自然表达，但保持任务边界。description 不是功能简介，是触发条件。</p>
+    </div>
+  </div>
+  <span class="page-num">05 / 20</span>
+</section>
+
+<!-- ===== S6: 过渡页 — 进入实操 ===== -->
+<section class="slide" id="s6" style="background:var(--bg-blue);">
+  <div class="deco" style="width:350px;height:350px;background:rgba(59,130,246,0.08);top:-80px;left:-60px;"></div>
+  <div class="slide-inner stagger" style="text-align:center;">
+    <span class="tag tag-dark" style="margin-bottom:24px">🛠️ 实操时间</span>
+    <h1 style="margin-bottom:40px">两段式实操</h1>
+    <div style="display:flex;gap:32px;justify-content:center;flex-wrap:wrap;">
+      <div class="card" style="min-width:280px;border-top:3px solid var(--blue-500);text-align:left">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <span class="num" style="background:var(--blue-500)">1</span>
+          <h3>手动写最简 Skill</h3>
+        </div>
+        <p>code-explainer · 13 分钟</p>
+        <p style="margin-top:8px;font-size:0.82rem;color:var(--text-400)">理解原理</p>
+      </div>
+      <div class="card" style="min-width:280px;border-top:3px solid var(--purple-500);text-align:left">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <span class="num" style="background:var(--purple-500)">2</span>
+          <h3>skill-creator 写完整 Skill</h3>
+        </div>
+        <p>weather-outfit · 17 分钟</p>
+        <p style="margin-top:8px;font-size:0.82rem;color:var(--text-400)">日常干活</p>
+      </div>
+    </div>
+    <p style="margin-top:32px;color:var(--text-700);font-weight:500">每一步做完都当场验证</p>
+  </div>
+  <span class="page-num">06 / 20</span>
+</section>
+
+<!-- ===== S7: 代码页 — 创建目录 ===== -->
+<section class="slide" id="s7">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">Part 1 · 手动编写</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 1：创建目录</h2>
+    <div class="code-block" style="font-size:1.05rem;line-height:2.2">
+      <span class="comment"># 进入 skills 目录</span><br>
+      <span class="keyword">cd</span> ~/.claude/skills<br><br>
+      <span class="comment"># 创建 code-explainer 目录</span><br>
+      <span class="keyword">mkdir</span> -p code-explainer
+      <span class="code-label">BASH</span>
+    </div>
+    <div class="quote-bar" style="margin-top:28px">
+      <p style="color:var(--text-700)">就一个文件夹，什么都不用多建。</p>
+    </div>
+  </div>
+  <span class="page-num">07 / 20</span>
+</section>
+
+<!-- ===== S8: 代码页 — 写 frontmatter ===== -->
+<section class="slide" id="s8">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">Part 1 · 手动编写</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 2：写 Frontmatter</h2>
+    <div class="code-block" style="font-size:0.95rem;line-height:2">
+      <span class="comment">---</span><br>
+      <span class="key">name:</span> <span class="string">code-explainer</span><br>
+      <span class="key">description:</span> <span class="string">|</span><br>
+      &nbsp;&nbsp;<span class="string">当用户请求解释代码、说明代码逻辑、分析代码含义时触发。</span><br>
+      &nbsp;&nbsp;<span class="string">触发词包括：解释这段代码、这段代码什么意思、代码解读、</span><br>
+      &nbsp;&nbsp;<span class="string">帮我看看这段代码、分析一下这个函数、这个方法是干什么的。</span><br>
+      <span class="comment">---</span>
+      <span class="code-label">SKILL.md</span>
+    </div>
+    <div style="margin-top:20px;background:var(--bg-green);border-radius:10px;padding:16px 20px">
+      <p style="color:var(--green-500);font-weight:600">description 覆盖了 6 种不同问法——这是触发成功率的关键</p>
+    </div>
+  </div>
+  <span class="page-num">08 / 20</span>
+</section>
+
+<!-- ===== S9: 代码页 — 写工作流程和输出格式 ===== -->
+<section class="slide" id="s9">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">Part 1 · 手动编写</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 3：写工作流程 + 输出格式</h2>
+    <div class="code-block" style="font-size:0.88rem;line-height:1.9">
+      <span class="heading"># 代码解释器</span><br><br>
+      <span class="heading">## 工作流程</span><br>
+      <span class="string">1. 识别用户提供的代码片段及其编程语言</span><br>
+      <span class="string">2. 按照输出格式，从整体到细节逐层解释</span><br>
+      <span class="string">3. 如果代码有明显问题或优化空间，在最后指出</span><br><br>
+      <span class="heading">## 输出格式</span><br>
+      <span class="heading">### <span class="emoji">📋</span> 概览</span><br>
+      <span class="string">用一句话说明这段代码的整体功能。</span><br><br>
+      <span class="heading">### <span class="emoji">🔍</span> 逐行解析</span><br>
+      <span class="string">按逻辑块解释代码。</span><br><br>
+      <span class="heading">### <span class="emoji">⚡</span> 要点提示</span><br>
+      <span class="string">列出 1-3 个值得注意的点。</span>
+      <span class="code-label">SKILL.md</span>
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">没有脚本、没有 API 调用，纯靠 SKILL.md 定义规则。</p>
+    </div>
+  </div>
+  <span class="page-num">09 / 20</span>
+</section>
+
+<!-- ===== S10: 演示页 — 测试代码解释器 ===== -->
+<section class="slide" id="s10">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">Part 1 · 手动编写</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 4：测试！</h2>
+    <div class="card-grid" style="grid-template-columns:1fr 1fr;">
+      <div>
+        <h3 style="margin-bottom:16px;color:var(--green-500)">✅ 应该触发</h3>
+        <div class="card" style="margin-bottom:12px;border-left:3px solid var(--green-500)">
+          <p style="color:var(--text-700);font-weight:500">"解释一下这段代码"</p>
+          <p style="font-size:0.82rem;margin-top:4px">+ fibonacci 函数</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--green-500)">
+          <p style="color:var(--text-700);font-weight:500">"这个函数是干什么的？"</p>
+          <p style="font-size:0.82rem;margin-top:4px">+ debounce 函数</p>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px;color:var(--red-500)">❌ 不应该触发</h3>
+        <div class="card" style="border-left:3px solid var(--red-500)">
+          <p style="color:var(--text-700);font-weight:500">"帮我写一个排序函数"</p>
+          <p style="font-size:0.82rem;margin-top:4px">这是"写代码"，不是"解释代码"</p>
+        </div>
+        <div style="background:var(--bg-gray);border-radius:10px;padding:16px;margin-top:16px">
+          <p style="color:var(--text-500);font-size:0.85rem">如果没触发？刚好拿来讲 description 调试——加更多触发词试试</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">10 / 20</span>
+</section>
+
+<!-- ===== S11: Part 1 小结 ===== -->
+<section class="slide" id="s11">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">📝 小结</span>
+    <h2 style="margin-bottom:28px">Part 1 完成</h2>
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:700px;">
+      <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg-green);border-radius:12px">
+        <span style="font-size:1.3rem">✅</span>
+        <p style="color:var(--text-700);font-weight:500">一个 SKILL.md = 一个可用的 Skill</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg-green);border-radius:12px">
+        <span style="font-size:1.3rem">✅</span>
+        <p style="color:var(--text-700);font-weight:500">不需要脚本、不需要 API、不需要任何依赖</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg-green);border-radius:12px">
+        <span style="font-size:1.3rem">✅</span>
+        <p style="color:var(--text-700);font-weight:500">Skill 的本质 = 给 Claude 一套执行规则</p>
+      </div>
+    </div>
+    <div style="margin-top:32px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:1.5rem">→</span>
+      <p style="color:var(--purple-500);font-weight:600;font-size:1.1rem">但如果需要调 API、处理数据呢？进入 Part 2</p>
+    </div>
+  </div>
+  <span class="page-num">11 / 20</span>
+</section>
+
+<!-- ===== S12: 为什么需要 skill-creator ===== -->
+<section class="slide" id="s12">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">🤔 痛点</span>
+    <h2 style="margin-bottom:28px">为什么需要 skill-creator</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--red-500);margin-bottom:16px">手动写天气穿搭 Skill</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">写 SKILL.md</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">写 Python 脚本调天气 API</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">写穿搭规则文档</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">写错误处理</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">测试调试</li>
+        </ul>
+        <p style="margin-top:12px;color:var(--red-500);font-weight:600">至少 30 分钟，还容易出 bug</p>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:16px">skill-creator</h3>
+        <div class="card" style="border:2px solid var(--green-500);text-align:center;padding:40px 24px">
+          <p style="font-size:1.3rem;margin-bottom:12px">💬</p>
+          <p style="color:var(--text-700);font-weight:600;font-size:1.05rem">"我想创建一个天气穿搭助手"</p>
+          <p style="margin-top:16px;color:var(--green-500);font-weight:600">描述需求 → 自动生成 → 自动测试</p>
+        </div>
+        <p style="margin-top:12px;color:var(--green-500);font-weight:600">10 分钟搞定，质量不比手写差</p>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">12 / 20</span>
+</section>
+
+<!-- ===== S13: 启动 skill-creator ===== -->
+<section class="slide" id="s13">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">Part 2 · skill-creator</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 1：启动并描述需求</h2>
+    <div class="code-block" style="font-size:0.95rem;line-height:2">
+      <span class="keyword">/skill-creator</span><br><br>
+      <span class="string">我想创建一个天气穿搭助手 Skill。</span><br>
+      <span class="string">当用户问"今天穿什么"或"出门穿什么衣服"时触发。</span><br>
+      <span class="string">它应该：</span><br>
+      <span class="string">1. 问用户在哪个城市</span><br>
+      <span class="string">2. 查询该城市的实时天气</span><br>
+      <span class="string">3. 根据温度和天气状况给出穿搭建议</span><br>
+      <span class="string">天气 API 用 wttr.in。</span>
+      <span class="code-label">Claude Code</span>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700);font-weight:600">只需要描述需求，不需要写代码。</p>
+    </div>
+  </div>
+  <span class="page-num">13 / 20</span>
+</section>
+
+<!-- ===== S14: skill-creator 需求确认 ===== -->
+<section class="slide" id="s14">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">Part 2 · skill-creator</span>
+    <h2 style="margin-bottom:28px">Step 2：需求确认（对话式）</h2>
+    <div style="max-width:700px;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span class="num" style="background:var(--purple-500);min-width:36px">AI</span>
+        <div class="card" style="flex:1;background:var(--bg-purple)">
+          <p style="color:var(--text-700)">"触发词还要加什么？比如'穿什么合适'、'天气怎么穿'？"</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-direction:row-reverse">
+        <span class="num" style="background:var(--blue-500);min-width:36px">你</span>
+        <div class="card" style="flex:1;background:var(--bg-blue)">
+          <p style="color:var(--text-700)">"对，都加上。输出格式要简洁，别太长。"</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <span class="num" style="background:var(--purple-500);min-width:36px">AI</span>
+        <div class="card" style="flex:1;background:var(--bg-purple)">
+          <p style="color:var(--text-700)">"好的，我会生成 3 个文件：SKILL.md、get_weather.py、outfit-rules.md。开始？"</p>
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700)">这个过程就像跟一个有经验的开发者对需求。</p>
+    </div>
+  </div>
+  <span class="page-num">14 / 20</span>
+</section>
+
+<!-- ===== S15: skill-creator 生成代码 ===== -->
+<section class="slide" id="s15">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">Part 2 · skill-creator</span>
+    <h2 style="margin-bottom:28px">Step 3：自动生成的文件</h2>
+    <div class="card-grid card-grid-3">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px;font-size:0.95rem">SKILL.md</h3>
+        <p style="font-size:0.82rem;margin-bottom:12px">触发条件 + 工作流程 + 输出格式</p>
+        <div style="background:var(--bg-gray);border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:var(--text-500);line-height:1.6">
+          name: weather-outfit<br>
+          description: |<br>
+          &nbsp;&nbsp;当用户问穿什么...
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px;font-size:0.95rem">get_weather.py</h3>
+        <p style="font-size:0.82rem;margin-bottom:12px">API 调用 + 错误处理</p>
+        <div style="background:var(--bg-gray);border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:var(--text-500);line-height:1.6">
+          import requests<br>
+          def get_weather(city):<br>
+          &nbsp;&nbsp;resp = requests.get(...)
+        </div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px;font-size:0.95rem">outfit-rules.md</h3>
+        <p style="font-size:0.82rem;margin-bottom:12px">温度区间穿搭规则</p>
+        <div style="background:var(--bg-gray);border-radius:8px;padding:10px;font-family:monospace;font-size:0.75rem;color:var(--text-500);line-height:1.6">
+          &lt;0°C: 羽绒服...<br>
+          0-10°C: 厚外套...<br>
+          10-20°C: 薄外套...
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px;background:var(--bg-green);border-radius:10px;padding:14px 20px">
+      <p style="color:var(--green-500);font-weight:600">所有代码都带完整的错误处理和注释——这是手动写最容易遗漏的</p>
+    </div>
+  </div>
+  <span class="page-num">15 / 20</span>
+</section>
+
+<!-- ===== S16: skill-creator 自动测试 ===== -->
+<section class="slide" id="s16">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">Part 2 · skill-creator</span>
+    <h2 style="margin-bottom:28px">Step 4：自动测试</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:16px">有 Skill</h3>
+        <div class="card" style="border:2px solid var(--green-500)">
+          <div style="background:var(--bg-dark);border-radius:8px;padding:14px;font-family:monospace;font-size:0.82rem;color:#E5E7EB;line-height:1.8">
+            <span style="color:#86EFAC">🌤️ 北京今日天气</span><br>
+            温度：22°C / 晴<br><br>
+            <span style="color:#86EFAC">👔 穿搭建议</span><br>
+            薄外套 + 长裤<br>
+            早晚温差大，带件外套
+          </div>
+          <p style="margin-top:10px;color:var(--green-500);font-weight:600;font-size:0.85rem">格式统一、信息完整</p>
+        </div>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--text-400);margin-bottom:16px">无 Skill</h3>
+        <div class="card" style="border:1px solid var(--border)">
+          <div style="background:var(--bg-dark);border-radius:8px;padding:14px;font-family:monospace;font-size:0.82rem;color:#E5E7EB;line-height:1.8">
+            我无法查询实时天气，<br>
+            但一般来说北京这个<br>
+            季节可以穿...<br>
+            建议你查看天气预报...
+          </div>
+          <p style="margin-top:10px;color:var(--text-400);font-weight:600;font-size:0.85rem">格式随机、无实时数据</p>
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700);font-weight:600">自动验证是 skill-creator 最有价值的部分。</p>
+    </div>
+  </div>
+  <span class="page-num">16 / 20</span>
+</section>
+
+<!-- ===== S17: 验证最终成果 ===== -->
+<section class="slide" id="s17">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">Part 2 · skill-creator</span>
+    <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
+    <h2 style="margin-bottom:28px">Step 5：验证最终成果</h2>
+    <div class="card-grid card-grid-2">
+      <div>
+        <h3 style="margin-bottom:12px">查看目录结构</h3>
+        <div class="code-block" style="font-size:0.88rem;line-height:1.9">
+          <span class="keyword">tree</span> ~/.claude/skills/weather-outfit<br><br>
+          <span class="comment">weather-outfit/</span><br>
+          <span class="comment">├──</span> <span class="key">SKILL.md</span><br>
+          <span class="comment">├──</span> <span class="string">scripts/</span><br>
+          <span class="comment">│&nbsp;&nbsp; └──</span> <span class="key">get_weather.py</span><br>
+          <span class="comment">└──</span> <span class="string">references/</span><br>
+          <span class="comment">&nbsp;&nbsp;&nbsp; └──</span> <span class="key">outfit-rules.md</span>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:12px">触发测试</h3>
+        <div class="card" style="margin-bottom:12px;border-left:3px solid var(--green-500)">
+          <p style="color:var(--text-700);font-weight:500">"今天穿什么？"</p>
+          <p style="font-size:0.82rem;margin-top:4px;color:var(--text-400)">→ 会先问城市</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--green-500)">
+          <p style="color:var(--text-700);font-weight:500">"北京今天穿什么合适？"</p>
+          <p style="font-size:0.82rem;margin-top:4px;color:var(--text-400)">→ 直接查天气 + 给建议</p>
+        </div>
+        <div style="margin-top:16px;background:var(--bg-blue);border-radius:10px;padding:14px">
+          <p style="color:var(--blue-600);font-size:0.85rem;font-weight:500">从描述需求到可用 Skill 的完整闭环</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">17 / 20</span>
+</section>
+
+<!-- ===== S18: 两种方式对比 ===== -->
+<section class="slide" id="s18">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">📊 对比</span>
+    <h2 style="margin-bottom:28px">两种方式怎么选</h2>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;font-size:0.9rem">
+        <thead>
+          <tr style="background:var(--bg-gray)">
+            <th style="padding:14px 18px;text-align:left;font-weight:600;color:var(--text-700);border-bottom:1px solid var(--border)">维度</th>
+            <th style="padding:14px 18px;text-align:left;font-weight:600;color:var(--blue-600);border-bottom:1px solid var(--border)">手动编写</th>
+            <th style="padding:14px 18px;text-align:left;font-weight:600;color:var(--purple-500);border-bottom:1px solid var(--border)">skill-creator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-700);font-weight:500">适合</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">简单 Skill、学习理解</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">完整 Skill、日常开发</td></tr>
+          <tr><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-700);font-weight:500">速度</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">简单 5min / 复杂 30min+</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">任何复杂度 10min</td></tr>
+          <tr><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-700);font-weight:500">门槛</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">需要懂 YAML + Markdown</td><td style="padding:12px 18px;border-bottom:1px solid var(--border-light);color:var(--text-500)">只需描述需求</td></tr>
+          <tr><td style="padding:12px 18px;color:var(--text-700);font-weight:500">质量</td><td style="padding:12px 18px;color:var(--text-500)">取决于经验</td><td style="padding:12px 18px;color:var(--text-500)">自带最佳实践 + 测试</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:24px;background:var(--bg-blue);border-radius:12px;padding:16px 20px">
+      <p style="color:var(--blue-600);font-weight:600">建议：学习阶段先手动写，日常开发用 skill-creator。不是非此即彼，各有适用场景。</p>
+    </div>
+  </div>
+  <span class="page-num">18 / 20</span>
+</section>
+
+<!-- ===== S19: 迁移思路 ===== -->
+<section class="slide" id="s19">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">🚀 举一反三</span>
+    <h2 style="margin-bottom:28px">今天学的是方法，不是案例</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">📝 日报生成 Skill</h3>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输入：</strong>git log</p>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输出：</strong>日报</p>
+        <span class="tag tag-blue" style="margin-top:10px;font-size:0.72rem">手动写 SKILL.md</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🎙️ 会议纪要 Skill</h3>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输入：</strong>转录文本</p>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输出：</strong>纪要</p>
+        <span class="tag tag-purple" style="margin-top:10px;font-size:0.72rem">/skill-creator</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">🔍 代码 Review Skill</h3>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输入：</strong>代码变更</p>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输出：</strong>review 意见</p>
+        <span class="tag tag-blue" style="margin-top:10px;font-size:0.72rem">手动写 SKILL.md</span>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <h3 style="margin-bottom:8px">📋 PRD 拆解 Skill</h3>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输入：</strong>需求文档</p>
+        <p style="font-size:0.85rem"><strong style="color:var(--text-700)">输出：</strong>研发任务</p>
+        <span class="tag tag-purple" style="margin-top:10px;font-size:0.72rem">/skill-creator</span>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700);font-weight:600">简单的手动写 SKILL.md，复杂的用 /skill-creator。</p>
+    </div>
+  </div>
+  <span class="page-num">19 / 20</span>
+</section>
+
+<!-- ===== S20: 总结页 ===== -->
+<section class="slide" id="s20" style="background:var(--bg-blue);">
+  <div class="deco" style="width:400px;height:400px;background:rgba(59,130,246,0.08);bottom:-100px;right:-80px;"></div>
+  <div class="slide-inner stagger" style="text-align:center;">
+    <span class="tag tag-dark" style="margin-bottom:24px">📌 总结</span>
+    <h1 style="margin-bottom:32px">今天的收获</h1>
+    <div style="display:flex;flex-direction:column;gap:16px;max-width:600px;margin:0 auto;text-align:left;">
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:white;border-radius:12px;box-shadow:var(--shadow)">
+        <span class="num" style="background:var(--blue-500)">1</span>
+        <p style="color:var(--text-700);font-weight:500">两种方式：手动写（理解原理）+ skill-creator（高效开发）</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:white;border-radius:12px;box-shadow:var(--shadow)">
+        <span class="num" style="background:var(--purple-500)">2</span>
+        <p style="color:var(--text-700);font-weight:500">核心收获：description 决定触发成败</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;background:white;border-radius:12px;box-shadow:var(--shadow)">
+        <span class="num" style="background:var(--green-500)">3</span>
+        <p style="color:var(--text-700);font-weight:500">Skill 门槛很低，但做好的关键在 description</p>
+      </div>
+    </div>
+    <div style="margin-top:36px;padding:20px 28px;background:white;border-radius:var(--radius);box-shadow:var(--shadow);display:inline-block">
+      <p style="color:var(--text-700);font-weight:600">课后作业：用 skill-creator 创建一个你自己的 Skill</p>
+    </div>
+    <div style="margin-top:24px">
+      <p style="color:var(--text-500)">下节课预告</p>
+      <p style="color:var(--purple-500);font-weight:700;font-size:1.1rem;margin-top:4px">多 Skill 编排 — 让多个 Skill 协作完成复杂任务</p>
+    </div>
+  </div>
+  <span class="page-num">20 / 20</span>
+</section>
+
+<script>
+// Slide navigation dots
+const slides = document.querySelectorAll('.slide');
+const nav = document.getElementById('slideNav');
+slides.forEach((s, i) => {
+  const a = document.createElement('a');
+  a.href = '#s' + (i + 1);
+  a.title = 'Slide ' + (i + 1);
+  nav.appendChild(a);
+});
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      nav.querySelectorAll('a').forEach(a => a.classList.remove('active'));
+      const idx = Array.from(slides).indexOf(e.target);
+      if (idx >= 0) nav.children[idx].classList.add('active');
+    }
+  });
+}, { threshold: 0.5 });
+slides.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

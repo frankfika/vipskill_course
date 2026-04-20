@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C3 · 多Skill编排：让Agent做复杂任务</title>
+<style>
+  @font-face {
+    font-family: 'Noto Sans SC';
+    src: url('NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+  }
+  :root {
+    --bg: #FFFFFF;
+    --bg-page: #F8FAFC;
+    --bg-blue: #EFF6FF;
+    --bg-purple: #FDF4FF;
+    --bg-green: #ECFDF5;
+    --bg-pink: #FCE7F3;
+    --bg-gray: #F9FAFB;
+    --bg-dark: #111827;
+    --blue-500: #3B82F6;
+    --blue-600: #2563EB;
+    --blue-700: #1D4ED8;
+    --purple-500: #9333EA;
+    --pink-500: #DB2777;
+    --green-500: #059669;
+    --red-500: #EF4444;
+    --orange-500: #F97316;
+    --text-900: #111827;
+    --text-700: #374151;
+    --text-500: #6B7280;
+    --text-400: #9CA3AF;
+    --border: #E5E7EB;
+    --border-light: #F3F4F6;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html {
+    font-family: 'Noto Sans SC', -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-900);
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide {
+    width: 100vw; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    scroll-snap-align: start; position: relative; overflow: hidden;
+    background: var(--bg); padding: 40px 0;
+  }
+  .slide-inner { width: min(1200px, 90vw); position: relative; z-index: 2; }
+  h1 { font-size: clamp(2rem, 4.2vw, 3.5rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: var(--text-900); }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 2.2rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--text-900); }
+  h3 { font-size: clamp(1rem, 1.6vw, 1.25rem); font-weight: 600; line-height: 1.35; color: var(--text-900); }
+  p, li { font-size: clamp(0.85rem, 1.2vw, 1.05rem); line-height: 1.7; color: var(--text-500); }
+  .text-blue { color: var(--blue-600); }
+  .text-purple { color: var(--purple-500); }
+  .text-pink { color: var(--pink-500); }
+  .text-green { color: var(--green-500); }
+  .text-red { color: var(--red-500); }
+  .text-orange { color: var(--orange-500); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+  .tag-blue { background: var(--bg-blue); color: var(--blue-600); }
+  .tag-purple { background: var(--bg-purple); color: var(--purple-500); }
+  .tag-green { background: var(--bg-green); color: var(--green-500); }
+  .tag-pink { background: var(--bg-pink); color: var(--pink-500); }
+  .tag-gray { background: var(--bg-gray); color: var(--text-500); }
+  .tag-dark { background: var(--bg-dark); color: white; }
+  .tag-red { background: #FEE2E2; color: var(--red-500); animation: pulse-live 2s infinite; }
+  .tag-red::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red-500); animation: blink 1.5s infinite; }
+  @keyframes pulse-live { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.2); } 50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); } }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); transition: all 0.25s ease; }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .card-grid { display: grid; gap: 16px; }
+  .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; color: white; flex-shrink: 0; }
+  .img-frame { border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--border); background: var(--bg-gray); }
+  .img-frame img { width: 100%; height: auto; display: block; }
+  .vs-container { display: grid; grid-template-columns: 1fr auto 1fr; gap: 32px; align-items: stretch; }
+  .vs-divider { width: 1px; background: var(--border); position: relative; }
+  .vs-divider::after { content: 'VS'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg); padding: 8px 6px; font-size: 0.65rem; font-weight: 800; color: var(--text-400); letter-spacing: 0.1em; }
+  .compare-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .quote-bar { position: relative; padding-left: 28px; }
+  .quote-bar::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 2px; background: linear-gradient(to bottom, var(--blue-500), var(--purple-500)); }
+  .deco { position: absolute; border-radius: 50%; opacity: 0.5; pointer-events: none; z-index: 0; }
+  .page-num { position: absolute; bottom: 24px; right: 32px; font-size: 0.72rem; color: var(--text-400); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .section-label { position: absolute; top: 28px; right: 32px; font-size: 0.72rem; color: var(--text-400); font-weight: 500; }
+  .slide-nav { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 5px; z-index: 100; }
+  .slide-nav a { width: 5px; height: 5px; border-radius: 50%; background: var(--border); transition: all 0.3s; display: block; }
+  .slide-nav a:hover, .slide-nav a.active { background: var(--blue-500); transform: scale(1.6); }
+  .stagger > * { opacity: 0; transform: translateY(16px); animation: fadeUp 0.5s ease forwards; }
+  .stagger > *:nth-child(1) { animation-delay: 0s; }
+  .stagger > *:nth-child(2) { animation-delay: 0.08s; }
+  .stagger > *:nth-child(3) { animation-delay: 0.14s; }
+  .stagger > *:nth-child(4) { animation-delay: 0.2s; }
+  .stagger > *:nth-child(5) { animation-delay: 0.25s; }
+  .stagger > *:nth-child(6) { animation-delay: 0.3s; }
+  .stagger > *:nth-child(7) { animation-delay: 0.35s; }
+  .stagger > *:nth-child(8) { animation-delay: 0.4s; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .script-block { background: var(--bg-gray); border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 18px 22px; font-size: 0.9rem; color: var(--text-700); line-height: 1.8; }
+  .timeline { display: flex; align-items: flex-start; gap: 0; justify-content: center; position: relative; }
+  .timeline-step { flex: 1; text-align: center; position: relative; padding: 0 10px; }
+  .timeline-step::after { content: ''; position: absolute; top: 26px; right: 0; width: calc(100% - 52px); height: 2px; background: linear-gradient(90deg, var(--blue-500), var(--purple-500)); transform: translateX(50%); opacity: 0.3; }
+  .timeline-step:last-child::after { display: none; }
+  .timeline-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 10px; position: relative; z-index: 2; }
+  .pill { display: inline-block; padding: 7px 16px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg); color: var(--text-700); box-shadow: var(--shadow-sm); }
+  @media (max-width: 768px) {
+    .card-grid-2, .card-grid-3 { grid-template-columns: 1fr; }
+    .vs-container { grid-template-columns: 1fr; }
+    .vs-divider { width: 100%; height: 1px; }
+    .compare-pair { grid-template-columns: 1fr; }
+    .timeline { flex-direction: column; gap: 14px; }
+    .timeline-step::after { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="slide-nav" id="slideNav"></nav>
+
+<!-- ===== S1: 封面 ===== -->
+<section class="slide" id="s1" style="background: var(--bg-blue);">
+  <div class="deco" style="width:400px;height:400px;background:rgba(59,130,246,0.08);top:-100px;right:-80px;"></div>
+  <div class="deco" style="width:300px;height:300px;background:rgba(147,51,234,0.06);bottom:-60px;left:-60px;"></div>
+  <div class="slide-inner stagger" style="text-align:center;">
+    <div style="display:inline-flex;align-items:center;gap:12px;background:white;padding:10px 28px;border-radius:100px;box-shadow:var(--shadow);margin-bottom:28px;">
+      <span style="background:var(--blue-500);color:white;padding:4px 14px;border-radius:8px;font-size:1.2rem;font-weight:800;">C3</span>
+      <span style="font-size:0.9rem;font-weight:600;color:var(--text-700);">必修 · 第3节</span>
+    </div>
+    <h1 style="font-size:clamp(2.5rem,5.5vw,4rem);margin-bottom:16px;color:var(--text-900);">
+      多Skill编排<br>让Agent做复杂任务
+    </h1>
+    <p style="font-size:clamp(1rem,1.6vw,1.3rem);color:var(--text-500);margin-bottom:40px;">
+      从一个 Skill 到一条工作流
+    </p>
+    <p style="font-size:0.95rem;color:var(--text-700);font-weight:500;margin-bottom:32px;">
+      讲师：陈放
+    </p>
+    <div class="img-frame" style="max-width:640px;margin:0 auto">
+      <img src="../C4_chapter1/images/multi-agent-research-system.png" alt="多代理协作系统" style="width:100%;height:auto;display:block;max-height:320px;object-fit:contain;">
+    </div>
+  </div>
+  <span class="page-num">01 / 29</span>
+</section>
+
+<!-- ===== S2: 学习目标 ===== -->
+<section class="slide" id="s2">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🎯 学习目标</span>
+    <h2 style="margin-bottom:28px">这节课你会学到什么</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="num" style="background:var(--blue-500)">1</span>
+          <h3>理解 Orchestrator 模式</h3>
+        </div>
+        <p>掌握主编排 Skill 调度多个子 Skill 的核心思路</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="num" style="background:var(--purple-500)">2</span>
+          <h3>搭一个 4-Skill 内容工厂</h3>
+        </div>
+        <p>从选题分析到排版发布，完整跑通多 Skill 工作流</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="num" style="background:var(--green-500)">3</span>
+          <h3>认识 Hooks / Subagents / MCP</h3>
+        </div>
+        <p>理解它们在工作流中的位置和互补关系</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <span class="num" style="background:var(--orange-500)">4</span>
+          <h3>学会真实项目的调试方法</h3>
+        </div>
+        <p>中间文件检查、单步测试、断点续跑</p>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">02 / 29</span>
+</section>
+
+<!-- ===== S3: 单 Skill 的边界 ===== -->
+<section class="slide" id="s3">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">📦 回顾</span>
+    <h2 style="margin-bottom:28px">单 Skill 的强项与弱项</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:16px">✅ 强项</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:12px">
+          <li style="padding:12px 16px;background:var(--bg-green);border-radius:10px;color:var(--text-700)">完成一类稳定、边界清晰的任务</li>
+          <li style="padding:12px 16px;background:var(--bg-green);border-radius:10px;color:var(--text-700)">独立开发、独立测试</li>
+          <li style="padding:12px 16px;background:var(--bg-green);border-radius:10px;color:var(--text-700)">输入输出明确，易于复用</li>
+        </ul>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--red-500);margin-bottom:16px">⚠️ 弱项</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:12px">
+          <li style="padding:12px 16px;background:var(--bg-pink);border-radius:10px;color:var(--text-700)">任务链变长时上下文拥挤</li>
+          <li style="padding:12px 16px;background:var(--bg-pink);border-radius:10px;color:var(--text-700)">步骤耦合，失败难排查</li>
+          <li style="padding:12px 16px;background:var(--bg-pink);border-radius:10px;color:var(--text-700)">无法复用中间步骤</li>
+        </ul>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:28px">
+      <p style="color:var(--text-700);font-weight:600">拆分不是炫技，而是为了维护性。今天讨论的是"拆解能力"，不是"堆功能"。</p>
+    </div>
+  </div>
+  <span class="page-num">03 / 29</span>
+</section>
+
+<!-- ===== S4: Orchestrator 模式 ===== -->
+<section class="slide" id="s4">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">🏗️ 架构</span>
+    <h2 style="margin-bottom:12px">Orchestrator 模式</h2>
+    <p style="margin-bottom:28px">一个主 Skill 负责调度，多个子 Skill 负责执行</p>
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="display:inline-block;background:var(--bg-blue);border:2px solid var(--blue-500);border-radius:var(--radius);padding:16px 32px;margin-bottom:20px">
+        <h3 class="text-blue">🎯 主编排 Skill</h3>
+        <p style="font-size:0.82rem">负责顺序与交接</p>
+      </div>
+      <div style="display:flex;justify-content:center;margin-bottom:8px"><span style="color:var(--blue-500);font-size:1.5rem">↓</span></div>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        <div class="card" style="border-top:3px solid var(--blue-500);min-width:140px;text-align:center;padding:16px">
+          <span style="font-size:1.3rem">🔍</span><h3 style="font-size:0.9rem;margin-top:6px">选题分析</h3>
+        </div>
+        <div class="card" style="border-top:3px solid var(--purple-500);min-width:140px;text-align:center;padding:16px">
+          <span style="font-size:1.3rem">✍️</span><h3 style="font-size:0.9rem;margin-top:6px">内容写作</h3>
+        </div>
+        <div class="card" style="border-top:3px solid var(--green-500);min-width:140px;text-align:center;padding:16px">
+          <span style="font-size:1.3rem">🎨</span><h3 style="font-size:0.9rem;margin-top:6px">配图生成</h3>
+        </div>
+        <div class="card" style="border-top:3px solid var(--orange-500);min-width:140px;text-align:center;padding:16px">
+          <span style="font-size:1.3rem">📄</span><h3 style="font-size:0.9rem;margin-top:6px">排版发布</h3>
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar">
+      <p style="color:var(--text-700)">主 Skill 不亲自干所有事，它负责"编排顺序与交接"——中间产物通过文件传递。</p>
+    </div>
+  </div>
+  <span class="page-num">04 / 29</span>
+</section>
+
+<!-- ===== S5: 编排原则 ===== -->
+<section class="slide" id="s5">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">💡 最佳实践</span>
+    <h2 style="margin-bottom:28px">编排原则：不要踩的坑</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">🎯 按输出物拆，不按角色拆</h3>
+        <p>先想清楚每个模块产出什么文件，而不是想象中的"角色"</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🔗 高度耦合就先别拆</h3>
+        <p>如果两个步骤高度耦合，就先别拆成两个 Skill</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">📏 能串行就先串行</h3>
+        <p>真的独立了再上并行，不要过早优化</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <h3 style="margin-bottom:8px">🏆 生态偏爱可复用工作流</h3>
+        <p>2026 年 benchmark、workshop、锦标赛都更偏爱"可复用工作流"</p>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700);font-weight:600">模块数量不是目标，边界清晰才是目标。</p>
+    </div>
+  </div>
+  <span class="page-num">05 / 29</span>
+</section>
+
+<!-- ===== S6: AI 内容工厂工作流 ===== -->
+<section class="slide" id="s6">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🏭 项目架构</span>
+    <h2 style="margin-bottom:28px">AI 内容工厂 — 完整工作流</h2>
+    <div class="timeline">
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-blue)">🔍</div>
+        <h3 style="margin-bottom:4px">选题分析</h3>
+        <p style="font-size:0.8rem">topic-research</p>
+        <div class="pill" style="margin-top:8px;font-size:0.75rem">→ topic.md</div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-purple)">✍️</div>
+        <h3 style="margin-bottom:4px">内容写作</h3>
+        <p style="font-size:0.8rem">content-writing</p>
+        <div class="pill" style="margin-top:8px;font-size:0.75rem">→ article.md</div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-green)">🎨</div>
+        <h3 style="margin-bottom:4px">配图生成</h3>
+        <p style="font-size:0.8rem">image-generation</p>
+        <div class="pill" style="margin-top:8px;font-size:0.75rem">→ images/</div>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-pink)">📄</div>
+        <h3 style="margin-bottom:4px">排版发布</h3>
+        <p style="font-size:0.8rem">formatting</p>
+        <div class="pill" style="margin-top:8px;font-size:0.75rem">→ final.html</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px;padding:16px;background:var(--bg-gray);border-radius:var(--radius-sm)">
+      <p style="color:var(--text-700)"><strong>用户输入：</strong>"Rust 异步编程" → <strong>自动输出：</strong>一篇完整排版的 HTML 文章</p>
+    </div>
+  </div>
+  <span class="page-num">06 / 29</span>
+</section>
+
+<!-- ===== S7: 文件作为交接层 ===== -->
+<section class="slide" id="s7">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">📁 数据传递</span>
+    <h2 style="margin-bottom:28px">为什么选择"文件作为交接层"</h2>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">👁️ 最直观、最容易调试</h3>
+        <p>每一步的中间产物都可以直接打开查看</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">💾 中间结果可保存</h3>
+        <p>失败后能从断点继续，不需要从头跑</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🔧 任何 Skill 可单独重跑</h3>
+        <p>配图失败？只需重新运行配图 Skill</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <h3 style="margin-bottom:8px">📖 入门友好</h3>
+        <p>比复杂的消息总线更容易理解和上手</p>
+      </div>
+    </div>
+    <div class="script-block" style="margin-top:24px;font-family:monospace;font-size:0.82rem">
+      <span style="color:var(--text-400)">数据流：</span><br>
+      topic.md → article.md → images/ → final.html
+    </div>
+  </div>
+  <span class="page-num">07 / 29</span>
+</section>
+
+<!-- ===== S8: Subagent 模式 ===== -->
+<section class="slide" id="s8">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">🔀 进阶模式</span>
+    <h2 style="margin-bottom:12px">Subagent 模式</h2>
+    <p style="margin-bottom:24px">独立上下文的并行执行单元——课程实战先做 Orchestrator，Subagent 是进阶</p>
+    <div class="compare-pair" style="margin-bottom:24px">
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:12px">✅ 适用场景</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">多个子任务彼此独立</li>
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">可以并行推进（如中英文翻译）</li>
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">轻量级搜索、分类任务</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--red-500);margin-bottom:12px">⚠️ 注意事项</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">每个子 Agent 占用上下文空间</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">启动太多会撑爆上下文</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">增加调度成本和复杂度</li>
+        </ul>
+      </div>
+    </div>
+    <div class="img-frame" style="max-width:900px">
+      <img src="../C4_chapter1/images/claude-code-subagents-docs.png" alt="Subagent 官方文档" style="width:100%;height:auto;display:block;max-height:420px;object-fit:contain;">
+    </div>
+  </div>
+  <span class="page-num">08 / 29</span>
+</section>
+
+<!-- ===== S9: Hooks ===== -->
+<section class="slide" id="s9">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">⚙️ 自动化</span>
+    <h2 style="margin-bottom:12px">Hooks：让流程自动往下走</h2>
+    <p style="margin-bottom:24px">在特定事件发生时自动触发动作——给工作流加自动推进的齿轮</p>
+    <div class="card-grid card-grid-3" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">📝 after-write</h3>
+        <p>文件写入后自动触发下一步</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">✅ after-test</h3>
+        <p>测试完成后自动推进流程</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🎨 after-generation</h3>
+        <p>生成完成后自动衔接</p>
+      </div>
+    </div>
+    <div class="img-frame" style="max-width:900px">
+      <img src="../C4_chapter1/images/claude-code-hooks-docs.png" alt="Hooks 官方文档" style="width:100%;height:auto;display:block;max-height:380px;object-fit:contain;">
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">自动化推进不只有"继续提示模型"这一种办法。今天先理解位置，真正编码先不展开太深。</p>
+    </div>
+  </div>
+  <span class="page-num">09 / 29</span>
+</section>
+
+<!-- ===== S10: MCP ===== -->
+<section class="slide" id="s10">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🔌 外部连接</span>
+    <h2 style="margin-bottom:12px">MCP：连接外部能力的标准协议</h2>
+    <p style="margin-bottom:24px">它解决的是"怎么接系统"，不是"怎么拆流程"——和 Skill、Subagent 是互补关系</p>
+    <div class="card-grid card-grid-2" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">🔌 MCP = 插座</h3>
+        <p>提供连接外部世界的标准接口：数据库、搜索服务、知识库、第三方工具</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">⚡ Skill = 电器</h3>
+        <p>定义如何使用这些接口来完成任务</p>
+      </div>
+    </div>
+    <div class="img-frame" style="max-width:900px">
+      <img src="../C4_chapter1/images/model-context-protocol-introduction.png" alt="MCP 官方介绍" style="width:100%;height:auto;display:block;max-height:420px;object-fit:contain;">
+    </div>
+  </div>
+  <span class="page-num">10 / 29</span>
+</section>
+
+<!-- ===== S11: 最终效果预告 ===== -->
+<section class="slide" id="s11" style="background:var(--bg-page)">
+  <div class="slide-inner stagger" style="text-align:center">
+    <span class="tag tag-red" style="margin-bottom:20px">LIVE DEMO</span>
+    <h1 style="margin-bottom:16px">先看最终效果</h1>
+    <p style="margin-bottom:32px;font-size:clamp(0.95rem,1.3vw,1.1rem)">输入主题 → 自动输出完整排版的 HTML 页面</p>
+    <div class="card-grid card-grid-2" style="max-width:800px;margin:0 auto">
+      <div class="card" style="text-align:left">
+        <h3 style="margin-bottom:12px">📥 输入</h3>
+        <div class="script-block" style="font-family:monospace;font-size:0.85rem">"Rust 异步编程入门"</div>
+      </div>
+      <div class="card" style="text-align:left">
+        <h3 style="margin-bottom:12px">📤 输出</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:6px">
+          <li style="color:var(--text-700);font-size:0.9rem">📄 标题区 + 元信息</li>
+          <li style="color:var(--text-700);font-size:0.9rem">📝 正文区 + 代码块</li>
+          <li style="color:var(--text-700);font-size:0.9rem">🖼️ 配图区</li>
+          <li style="color:var(--text-700);font-size:0.9rem">🌐 可浏览器直接打开</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:24px;color:var(--text-400);font-size:0.85rem">这节课不是只讲目录，而是最终会跑出来一个结果</p>
+  </div>
+  <span class="page-num">11 / 29</span>
+</section>
+
+<!-- ===== S12: 项目结构搭建 ===== -->
+<section class="slide" id="s12">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">📂 步骤 1</span>
+    <h2 style="margin-bottom:24px">搭建项目结构</h2>
+    <div class="compare-pair">
+      <div>
+        <h3 style="margin-bottom:12px">终端命令</h3>
+        <div class="script-block" style="font-family:monospace;font-size:0.82rem">
+          mkdir -p content-factory/.claude/skills/{<br>
+          &nbsp;&nbsp;topic-research,<br>
+          &nbsp;&nbsp;content-writing,<br>
+          &nbsp;&nbsp;image-generation,<br>
+          &nbsp;&nbsp;formatting<br>
+          }<br>
+          mkdir -p content-factory/output/images<br>
+          mkdir -p content-factory/templates
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:12px">目录结构</h3>
+        <div class="script-block" style="font-family:monospace;font-size:0.82rem">
+          content-factory/<br>
+          ├── .claude/skills/<br>
+          │&nbsp;&nbsp; ├── topic-research/<br>
+          │&nbsp;&nbsp; ├── content-writing/<br>
+          │&nbsp;&nbsp; ├── image-generation/<br>
+          │&nbsp;&nbsp; └── formatting/<br>
+          ├── output/images/<br>
+          ├── scripts/<br>
+          └── templates/
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700)">目录本身就是工作流图的落地——先别急着写内容，目录先摆对。</p>
+    </div>
+  </div>
+  <span class="page-num">12 / 29</span>
+</section>
+
+<!-- ===== S13: Skill 1 选题分析 ===== -->
+<section class="slide" id="s13">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🔍 步骤 2</span>
+    <h2 style="margin-bottom:12px">Skill 1：选题分析</h2>
+    <p style="margin-bottom:24px">输入一个主题关键词，输出选题角度、受众、文章结构建议</p>
+    <div class="script-block" style="font-family:monospace;font-size:0.85rem;margin-bottom:24px">
+      <span style="color:var(--blue-600);font-weight:600"># topic-research/SKILL.md</span><br><br>
+      1. 接收主题关键词<br>
+      2. 分析读者对象与核心问题<br>
+      3. 给出 3 个选题角度并推荐一个<br>
+      4. 生成 <span style="color:var(--blue-600)">output/topic.md</span>
+    </div>
+    <div class="card-grid card-grid-3">
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--blue-500)">
+        <span style="font-size:1.5rem">📥</span>
+        <h3 style="font-size:0.85rem;margin-top:8px">输入</h3>
+        <p style="font-size:0.8rem">主题关键词</p>
+      </div>
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--purple-500)">
+        <span style="font-size:1.5rem">⚙️</span>
+        <h3 style="font-size:0.85rem;margin-top:8px">处理</h3>
+        <p style="font-size:0.8rem">分析 + 评估 + 推荐</p>
+      </div>
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--green-500)">
+        <span style="font-size:1.5rem">📤</span>
+        <h3 style="font-size:0.85rem;margin-top:8px">输出</h3>
+        <p style="font-size:0.8rem">topic.md</p>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">拆 Skill 最好的方法，就是先说清这个模块只负责产出什么。</p>
+    </div>
+  </div>
+  <span class="page-num">13 / 29</span>
+</section>
+
+<!-- ===== S14: topic.md 示例 ===== -->
+<section class="slide" id="s14">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">📄 中间产物</span>
+    <h2 style="margin-bottom:24px">topic.md 长什么样</h2>
+    <div class="script-block" style="font-family:monospace;font-size:0.82rem;line-height:2">
+      <span style="color:var(--blue-600);font-weight:700"># 选题分析报告</span><br><br>
+      <span style="color:var(--purple-500);font-weight:600">## 最终选题</span><br>
+      - 标题：Rust Tokio 异步运行时入门实战<br>
+      - 目标读者：有 Rust 基础、想学异步编程的开发者<br>
+      - 核心价值：从零搭建一个异步 HTTP 服务<br><br>
+      <span style="color:var(--purple-500);font-weight:600">## 文章结构建议</span><br>
+      1. 为什么 Rust 需要异步<br>
+      2. Tokio 核心概念：Runtime / Task / Channel<br>
+      3. 实战：异步 HTTP 服务<br>
+      4. 常见陷阱与最佳实践<br><br>
+      <span style="color:var(--purple-500);font-weight:600">## 备选话题评分表</span><br>
+      | 话题 | 热度 | 稀缺度 | 匹配度 | 总分 |<br>
+      | Tokio 入门 | 9 | 7 | 9 | 8.5 |<br>
+      | async/await 对比 | 7 | 5 | 8 | 6.8 |
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">中间文件要讲——不然大家只看到开头和结尾，中间就断了。</p>
+    </div>
+  </div>
+  <span class="page-num">14 / 29</span>
+</section>
+
+<!-- ===== S15: Skill 2 内容写作 ===== -->
+<section class="slide" id="s15">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">✍️ 步骤 3</span>
+    <h2 style="margin-bottom:12px">Skill 2：内容写作</h2>
+    <p style="margin-bottom:24px">读取 topic.md，生成完整 Markdown 文章</p>
+    <div class="script-block" style="font-family:monospace;font-size:0.85rem;margin-bottom:24px">
+      <span style="color:var(--blue-600);font-weight:600"># content-writing/SKILL.md</span><br><br>
+      1. 读取 <span style="color:var(--blue-600)">output/topic.md</span><br>
+      2. 先生成文章提纲，再扩写正文<br>
+      3. 对需要插图的位置写 <span style="color:var(--purple-500)">[IMAGE: 描述]</span><br>
+      4. 质量检查：2000-4000 字、代码正确、逻辑连贯<br>
+      5. 保存为 <span style="color:var(--blue-600)">output/article.md</span>
+    </div>
+    <div class="card-grid card-grid-2">
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🏷️ IMAGE 标记</h3>
+        <p>在文章中插入 <code style="background:var(--bg-gray);padding:2px 6px;border-radius:4px;font-size:0.85rem">[IMAGE: 描述]</code> 作为给配图 Skill 的"指令"</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">✅ 内置自检</h3>
+        <p>确保文章长度、代码示例正确、逻辑连贯、IMAGE 标记位置合理</p>
+      </div>
+    </div>
+  </div>
+  <span class="page-num">15 / 29</span>
+</section>
+
+<!-- ===== S16: article.md 示例 ===== -->
+<section class="slide" id="s16">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">📄 中间产物</span>
+    <h2 style="margin-bottom:24px">article.md 的中间状态</h2>
+    <div class="script-block" style="font-family:monospace;font-size:0.82rem;line-height:2">
+      <span style="color:var(--blue-600);font-weight:700"># Rust Tokio 异步运行时入门实战</span><br><br>
+      你是否遇到过这样的场景：服务器需要同时处理<br>
+      上千个连接，但线程数量有限……<br><br>
+      <span style="color:var(--purple-500);font-weight:600">## 为什么 Rust 需要异步</span><br>
+      传统的同步 I/O 模型中，每个连接占用一个线程……<br><br>
+      <span style="color:var(--orange-500)">[IMAGE: Rust 异步 vs 同步模型对比图]</span><br><br>
+      <span style="color:var(--purple-500);font-weight:600">## Tokio 核心概念</span><br>
+      ```rust<br>
+      #[tokio::main]<br>
+      async fn main() {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;let handle = tokio::spawn(async { ... });<br>
+      }<br>
+      ```<br><br>
+      <span style="color:var(--orange-500)">[IMAGE: Tokio Runtime 架构示意图]</span>
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">后面的配图 Skill 会直接消费这些 <code style="background:var(--bg-gray);padding:2px 6px;border-radius:4px">[IMAGE: ...]</code> 标记。</p>
+    </div>
+  </div>
+  <span class="page-num">16 / 29</span>
+</section>
+
+<!-- ===== S17: Skill 3 配图生成 ===== -->
+<section class="slide" id="s17">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">🎨 步骤 4</span>
+    <h2 style="margin-bottom:12px">Skill 3：配图生成</h2>
+    <p style="margin-bottom:24px">识别 IMAGE 标记 → 生成图片 → 回填引用</p>
+    <div class="script-block" style="font-family:monospace;font-size:0.85rem;margin-bottom:24px">
+      <span style="color:var(--blue-600);font-weight:600"># image-generation/SKILL.md</span><br><br>
+      1. 扫描 <span style="color:var(--blue-600)">output/article.md</span> 中的 [IMAGE: ...]<br>
+      2. 为每条描述生成英文图片提示词<br>
+      3. 执行 <span style="color:var(--purple-500)">scripts/gen_image.py</span><br>
+      4. 把生成后的图片路径写回文章
+    </div>
+    <div class="timeline" style="margin-bottom:20px">
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-blue)">🔍</div>
+        <h3 style="font-size:0.85rem">扫描标记</h3>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-purple)">💬</div>
+        <h3 style="font-size:0.85rem">生成 Prompt</h3>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-green)">🖼️</div>
+        <h3 style="font-size:0.85rem">生成图片</h3>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-pink)">✏️</div>
+        <h3 style="font-size:0.85rem">回填引用</h3>
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green-500);margin-bottom:20px">
+      <h3 style="margin-bottom:12px">🔑 API Key 配置（国内推荐：硅基流动 SiliconFlow）</h3>
+      <div class="script-block" style="font-family:monospace;font-size:0.82rem;margin-bottom:12px;background:var(--bg-dark);color:#e2e8f0;padding:16px;border-radius:10px">
+        <span style="color:#9CA3AF"># 1. 注册硅基流动账号</span><br>
+        <span style="color:#60A5FA">https://siliconflow.cn</span><br><br>
+        <span style="color:#9CA3AF"># 2. 在 .env 或 SKILL.md 中配置</span><br>
+        <span style="color:#34D399">OPENAI_API_KEY</span>=sk-xxxxxxxxxxxxxxxx<br>
+        <span style="color:#34D399">OPENAI_BASE_URL</span>=https://api.siliconflow.cn/v1<br><br>
+        <span style="color:#9CA3AF"># 3. 可用的图片生成模型</span><br>
+        <span style="color:#FBBF24">black-forest-labs/FLUX.1-schnell</span> &nbsp;← 免费、快<br>
+        <span style="color:#FBBF24">stabilityai/stable-diffusion-3-5-large</span><br>
+        <span style="color:#FBBF24">Pro/black-forest-labs/FLUX.1-schnell</span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-500)">硅基流动兼容 OpenAI 接口，只需改 base_url 即可，无需翻墙。新用户注册送额度。</p>
+    </div>
+    <div class="quote-bar">
+      <p style="color:var(--text-700)">关键不是图像生成本身，而是自动化衔接。</p>
+    </div>
+  </div>
+  <span class="page-num">17 / 29</span>
+</section>
+
+<!-- ===== S18: 配图前后对比 ===== -->
+<section class="slide" id="s18">
+  <div class="slide-inner stagger">
+    <span class="tag tag-pink" style="margin-bottom:16px">🔄 前后对比</span>
+    <h2 style="margin-bottom:24px">配图前 vs 配图后</h2>
+    <div class="vs-container">
+      <div>
+        <h3 style="color:var(--text-400);margin-bottom:12px">配图前</h3>
+        <div class="script-block" style="font-family:monospace;font-size:0.82rem">
+          ...<br>
+          <span style="color:var(--orange-500)">[IMAGE: Rust 异步 vs 同步模型对比图]</span><br>
+          ...<br>
+          <span style="color:var(--orange-500)">[IMAGE: Tokio Runtime 架构示意图]</span><br>
+          ...
+        </div>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:12px">配图后</h3>
+        <div class="script-block" style="font-family:monospace;font-size:0.82rem">
+          ...<br>
+          <span style="color:var(--green-500)">![异步对比](images/img_01.png)</span><br>
+          ...<br>
+          <span style="color:var(--green-500)">![Tokio架构](images/img_02.png)</span><br>
+          ...
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:24px">
+      <p style="color:var(--text-700);font-weight:600">工作流不是概念，是真正替你省步骤。</p>
+    </div>
+  </div>
+  <span class="page-num">18 / 29</span>
+</section>
+
+<!-- ===== S19: Skill 4 排版发布 ===== -->
+<section class="slide" id="s19">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px;background:#FFF7ED;color:var(--orange-500)">📄 步骤 5</span>
+    <h2 style="margin-bottom:12px">Skill 4：排版发布</h2>
+    <p style="margin-bottom:24px">读取带图片的 article.md → 套用 HTML 模板 → 输出 final.html</p>
+    <div class="script-block" style="font-family:monospace;font-size:0.85rem;margin-bottom:24px">
+      <span style="color:var(--blue-600);font-weight:600"># formatting/SKILL.md</span><br><br>
+      1. 读取 <span style="color:var(--blue-600)">output/article.md</span><br>
+      2. 按 <span style="color:var(--purple-500)">templates/article.html</span> 进行排版<br>
+      3. 内联基础样式，确保离线也可打开<br>
+      4. 输出 <span style="color:var(--green-500)">output/final.html</span>
+    </div>
+    <div class="card-grid card-grid-3">
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--blue-500)">
+        <h3 style="font-size:0.85rem">最大宽度 800px</h3>
+        <p style="font-size:0.8rem">居中显示</p>
+      </div>
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--purple-500)">
+        <h3 style="font-size:0.85rem">内联 CSS</h3>
+        <p style="font-size:0.8rem">不依赖外部样式表</p>
+      </div>
+      <div class="card" style="text-align:center;padding:16px;border-top:3px solid var(--green-500)">
+        <h3 style="font-size:0.85rem">响应式适配</h3>
+        <p style="font-size:0.8rem">移动端友好</p>
+      </div>
+    </div>
+    <div class="quote-bar" style="margin-top:20px">
+      <p style="color:var(--text-700)">"最终产物"要尽量靠近真实交付物，而不是又一个中间文件。</p>
+    </div>
+  </div>
+  <span class="page-num">19 / 29</span>
+</section>
+
+<!-- ===== S20: 主编排 Skill ===== -->
+<section class="slide" id="s20">
+  <div class="slide-inner stagger">
+    <span class="tag tag-dark" style="margin-bottom:16px">🧠 核心</span>
+    <h2 style="margin-bottom:12px">主编排 Skill</h2>
+    <p style="margin-bottom:24px">整个系统的大脑——它自己不做内容生产，只负责顺序和交接</p>
+    <div class="script-block" style="font-family:monospace;font-size:0.85rem;margin-bottom:24px">
+      <span style="color:var(--blue-600);font-weight:600"># .claude/skills/SKILL.md（主编排）</span><br><br>
+      <span style="color:var(--blue-500)">Step 1:</span> 调用 topic-research → 检查 output/topic.md<br>
+      <span style="color:var(--purple-500)">Step 2:</span> 调用 content-writing → 检查 output/article.md<br>
+      <span style="color:var(--green-500)">Step 3:</span> 调用 image-generation → 检查 output/images/<br>
+      <span style="color:var(--orange-500)">Step 4:</span> 调用 formatting → 检查 output/final.html<br><br>
+      <span style="color:var(--red-500)">错误处理：</span>任一步失败 → 报告原因 → 保留中间文件
+    </div>
+    <div class="quote-bar">
+      <p style="color:var(--text-700);font-weight:600">编排逻辑就是自然语言描述的流程。Claude Code 读懂 SKILL.md，就知道该按什么顺序做什么事。</p>
+    </div>
+  </div>
+  <span class="page-num">20 / 29</span>
+</section>
+
+<!-- ===== S21: 完整跑通 ===== -->
+<section class="slide" id="s21" style="background:var(--bg-page)">
+  <div class="slide-inner stagger" style="text-align:center">
+    <span class="tag tag-red" style="margin-bottom:20px">LIVE DEMO</span>
+    <h1 style="margin-bottom:16px">完整跑通工作流</h1>
+    <div class="script-block" style="font-family:monospace;font-size:1rem;margin-bottom:28px;text-align:left;max-width:700px;margin-left:auto;margin-right:auto">
+      <span style="color:var(--text-400)">$</span> cd ~/content-factory<br>
+      <span style="color:var(--text-400)">$</span> claude "启动内容工厂，主题：Rust 异步编程入门"
+    </div>
+    <div class="timeline" style="margin-bottom:28px">
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-blue)">🔍</div>
+        <h3 style="font-size:0.82rem">选题分析</h3>
+        <p style="font-size:0.75rem;color:var(--green-500)">✓ topic.md</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-purple)">✍️</div>
+        <h3 style="font-size:0.82rem">内容写作</h3>
+        <p style="font-size:0.75rem;color:var(--green-500)">✓ 3200 字</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-green)">🎨</div>
+        <h3 style="font-size:0.82rem">配图生成</h3>
+        <p style="font-size:0.75rem;color:var(--green-500)">✓ 3 张图</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-icon" style="background:var(--bg-pink)">📄</div>
+        <h3 style="font-size:0.82rem">排版发布</h3>
+        <p style="font-size:0.75rem;color:var(--green-500)">✓ final.html</p>
+      </div>
+    </div>
+    <p style="color:var(--text-500);font-size:0.95rem">从一个关键词到一篇完整排版的文章，全自动完成</p>
+  </div>
+  <span class="page-num">21 / 29</span>
+</section>
+
+<!-- ===== S22: 上下文工程 ===== -->
+<section class="slide" id="s22">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">🧪 进阶</span>
+    <h2 style="margin-bottom:12px">Context Engineering 在工作流里的落地</h2>
+    <p style="margin-bottom:24px">上下文是最稀缺资源之一</p>
+    <div class="vs-container" style="margin-bottom:24px">
+      <div>
+        <h3 style="color:var(--red-500);margin-bottom:12px">❌ 坏工作流</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">所有材料一股脑塞给模型</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">上下文窗口很快耗尽</li>
+          <li style="padding:10px 14px;background:var(--bg-pink);border-radius:10px;color:var(--text-700);font-size:0.9rem">模型注意力分散</li>
+        </ul>
+      </div>
+      <div class="vs-divider"></div>
+      <div>
+        <h3 style="color:var(--green-500);margin-bottom:12px">✅ 好工作流</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">每个 Skill 只看此刻需要的材料</li>
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">中间文件越清晰，记忆负担越小</li>
+          <li style="padding:10px 14px;background:var(--bg-green);border-radius:10px;color:var(--text-700);font-size:0.9rem">上下文边界明确</li>
+        </ul>
+      </div>
+    </div>
+    <div class="img-frame" style="max-width:900px">
+      <img src="../C4_chapter1/images/context-engineering-for-ai-agents.png" alt="Context Engineering" style="width:100%;height:auto;display:block;max-height:360px;object-fit:contain;">
+    </div>
+  </div>
+  <span class="page-num">22 / 29</span>
+</section>
+
+<!-- ===== S23: 自动化边界与安全 ===== -->
+<section class="slide" id="s23">
+  <div class="slide-inner stagger">
+    <span class="tag tag-pink" style="margin-bottom:16px">🛡️ 安全</span>
+    <h2 style="margin-bottom:12px">自动化边界与安全</h2>
+    <p style="margin-bottom:24px">更自主 ≠ 更少约束</p>
+    <div class="card-grid card-grid-3" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">🔒 边界与检查点</h3>
+        <p style="font-size:0.85rem">重要步骤保留人工确认或沙箱限制</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">⚡ 自动化模式</h3>
+        <p style="font-size:0.85rem">2026 年更成熟的权限控制实践</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">👥 团队级扩展</h3>
+        <p style="font-size:0.85rem">GitHub Actions + Settings + Monitoring</p>
+      </div>
+    </div>
+    <div class="card-grid card-grid-3">
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-auto-mode.png" alt="Auto Mode" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-github-actions-docs.png" alt="GitHub Actions" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-monitoring-usage-docs.png" alt="Monitoring Usage" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+    </div>
+  </div>
+  <span class="page-num">23 / 29</span>
+</section>
+
+<!-- ===== S24: 生态与赛事 ===== -->
+<section class="slide" id="s24">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🌍 生态</span>
+    <h2 style="margin-bottom:24px">Skill 正在变成作品赛道</h2>
+    <div class="card-grid card-grid-2" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">📊 SkillsBench</h3>
+        <p>Skill 开始被 benchmark 化，可量化评估</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">🎓 Agent Skills '26 Workshop</h3>
+        <p>Skill design challenge 进入 workshop 形态</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">🏆 World AI Skills Championship</h3>
+        <p>AI 技能本身被赛事化</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <h3 style="margin-bottom:8px">🚀 WAIC / OPC 创新赛道</h3>
+        <p>Prompt / Skill / 模型微调纳入作品方向</p>
+      </div>
+    </div>
+    <div class="card-grid card-grid-2">
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/skillsbench-homepage.png" alt="SkillsBench" style="width:100%;height:auto;display:block;max-height:240px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/agent-skills-workshop-cais-2026.png" alt="Agent Skills Workshop" style="width:100%;height:auto;display:block;max-height:240px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/world-ai-skills-championship.png" alt="World AI Skills Championship" style="width:100%;height:auto;display:block;max-height:240px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/waic-opc-opencsg-skill-track.png" alt="WAIC OPC Skill Track" style="width:100%;height:auto;display:block;max-height:240px;object-fit:contain;">
+      </div>
+    </div>
+  </div>
+  <span class="page-num">24 / 29</span>
+</section>
+
+<!-- ===== S25: 工作流变体案例墙 ===== -->
+<section class="slide" id="s25">
+  <div class="slide-inner stagger">
+    <span class="tag tag-purple" style="margin-bottom:16px">💡 举一反三</span>
+    <h2 style="margin-bottom:24px">工作流变体案例墙</h2>
+    <p style="margin-bottom:20px;color:var(--text-500)">内容工厂只是其中一种壳——不同业务，共用同一套工作流思维</p>
+    <div class="card-grid card-grid-3">
+      <div class="card" style="border-top:3px solid var(--blue-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">🔍 竞品分析工厂</h3>
+        <p style="font-size:0.8rem">收集页面 → 提炼卖点 → 对比表</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">👥 招聘流水线</h3>
+        <p style="font-size:0.8rem">JD → 简历筛选 → 面试题</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">🐛 Bug 分析工厂</h3>
+        <p style="font-size:0.8rem">日志 → 根因 → 复盘</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">🎓 课程制作工厂</h3>
+        <p style="font-size:0.8rem">选题 → 大纲 → PPT → 脚本</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--pink-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">⚖️ 法务材料整理</h3>
+        <p style="font-size:0.8rem">文档 → 条款 → 风险说明</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--red-500);padding:18px">
+        <h3 style="font-size:0.9rem;margin-bottom:6px">📈 销售线索分析</h3>
+        <p style="font-size:0.8rem">线索 → 评分 → 跟进建议</p>
+      </div>
+    </div>
+    <div class="card-grid card-grid-3" style="margin-top:20px">
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/skillsbench-homepage.png" alt="SkillsBench" style="width:100%;height:auto;display:block;max-height:260px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/world-ai-skills-championship.png" alt="World AI Skills Championship" style="width:100%;height:auto;display:block;max-height:260px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/waic-opc-opencsg-skill-track.png" alt="WAIC OPC Skill Track" style="width:100%;height:auto;display:block;max-height:260px;object-fit:contain;">
+      </div>
+    </div>
+  </div>
+  <span class="page-num">25 / 29</span>
+</section>
+
+<!-- ===== S26: 团队级扩展 ===== -->
+<section class="slide" id="s26">
+  <div class="slide-inner stagger">
+    <span class="tag tag-blue" style="margin-bottom:16px">🏢 团队协作</span>
+    <h2 style="margin-bottom:12px">从个人工作流到团队协作系统</h2>
+    <p style="margin-bottom:24px">工作流做大之后，配置、协作、观测和治理都会变成必答题</p>
+    <div class="card-grid card-grid-3" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">🔄 GitHub Actions</h3>
+        <p style="font-size:0.85rem">让部分流程进入 CI / 自动审查链路</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">⚙️ Settings</h3>
+        <p style="font-size:0.85rem">把团队偏好、边界和默认行为配置化</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px;font-size:0.9rem">📊 Monitoring Usage</h3>
+        <p style="font-size:0.85rem">让团队知道哪些工作流真的在被使用</p>
+      </div>
+    </div>
+    <div class="card-grid card-grid-3">
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-github-actions-docs.png" alt="GitHub Actions" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-settings-docs.png" alt="Settings" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+      <div class="img-frame">
+        <img src="../C4_chapter1/images/claude-code-monitoring-usage-docs.png" alt="Monitoring" style="width:100%;height:auto;display:block;max-height:280px;object-fit:contain;">
+      </div>
+    </div>
+  </div>
+  <span class="page-num">26 / 29</span>
+</section>
+
+<!-- ===== S27: 课后作业 ===== -->
+<section class="slide" id="s27">
+  <div class="slide-inner stagger">
+    <span class="tag tag-green" style="margin-bottom:16px">📝 作业</span>
+    <h2 style="margin-bottom:12px">课后作业：打造你自己的工作流</h2>
+    <p style="margin-bottom:24px">把"内容工厂"改成你自己的业务流水线</p>
+    <div class="card-grid card-grid-2" style="margin-bottom:24px">
+      <div class="card" style="border-top:3px solid var(--blue-500)">
+        <h3 style="margin-bottom:8px">📋 会议纪要工厂</h3>
+        <p>录音 → 转写 → 纪要 → 待办</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple-500)">
+        <h3 style="margin-bottom:8px">📊 周报工厂</h3>
+        <p>日志 → 汇总 → 排版 → 发送</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green-500)">
+        <h3 style="margin-bottom:8px">🔍 竞品分析工厂</h3>
+        <p>收集 → 提炼 → 对比 → 报告</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--orange-500)">
+        <h3 style="margin-bottom:8px">🐛 Bug 分析工厂</h3>
+        <p>日志 → 根因 → 修复 → 复盘</p>
+      </div>
+    </div>
+    <div style="background:var(--bg-blue);border-radius:var(--radius);padding:20px 24px">
+      <h3 style="margin-bottom:12px" class="text-blue">✅ 验收标准</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+        <li style="color:var(--text-700);font-size:0.9rem">• 至少拆成 3 个子 Skill，并保留中间文件</li>
+        <li style="color:var(--text-700);font-size:0.9rem">• 提供前后对比图和 1 段可演示日志</li>
+        <li style="color:var(--text-700);font-size:0.9rem">• <span class="text-purple" style="font-weight:600">进阶加分：</span>加入一个 Hook 或一个 MCP 连接，并能用 3 分钟讲清楚价值主张</li>
+      </ul>
+    </div>
+  </div>
+  <span class="page-num">27 / 29</span>
+</section>
+
+<!-- ===== S28: 总结页 ===== -->
+<section class="slide" id="s28" style="background: linear-gradient(135deg, #EFF6FF 0%, #FDF4FF 50%, #ECFDF5 100%);">
+  <div class="slide-inner stagger" style="text-align:center">
+    <span class="tag tag-dark" style="margin-bottom:24px">SUMMARY</span>
+    <h2 style="margin-bottom:32px">三节课的能力闭环</h2>
+    <div style="display:flex;gap:24px;justify-content:center;align-items:flex-end;margin-bottom:32px">
+      <div style="text-align:center">
+        <div style="background:var(--bg-blue);border:2px solid var(--blue-500);border-radius:var(--radius);padding:20px 28px;min-height:100px;display:flex;flex-direction:column;justify-content:center">
+          <span style="font-size:1.5rem;margin-bottom:8px">🧠</span>
+          <h3 style="font-size:0.9rem">第一节</h3>
+          <p style="font-size:0.8rem">知道什么是<br>Agent 与 Skill</p>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="background:var(--bg-purple);border:2px solid var(--purple-500);border-radius:var(--radius);padding:20px 28px;min-height:130px;display:flex;flex-direction:column;justify-content:center">
+          <span style="font-size:1.5rem;margin-bottom:8px">✍️</span>
+          <h3 style="font-size:0.9rem">第二节</h3>
+          <p style="font-size:0.8rem">能独立写出<br>一个完整 Skill</p>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="background:var(--bg-green);border:2px solid var(--green-500);border-radius:var(--radius);padding:20px 28px;min-height:160px;display:flex;flex-direction:column;justify-content:center">
+          <span style="font-size:1.5rem;margin-bottom:8px">🏭</span>
+          <h3 style="font-size:0.9rem">第三节</h3>
+          <p style="font-size:0.8rem">能把多个 Skill<br>串成可交付的工作流</p>
+        </div>
+      </div>
+    </div>
+    <div class="quote-bar" style="text-align:left;max-width:700px;margin:0 auto">
+      <p style="color:var(--text-700);font-weight:600;font-size:clamp(0.95rem,1.3vw,1.1rem)">真正有价值的不是"会聊 AI"，而是"会设计 AI 的工作方式"。<br>让 AI 不只是回答你，而是真的替你推进任务。</p>
+    </div>
+  </div>
+  <span class="page-num">28 / 29</span>
+</section>
+
+<!-- ===== S29: The End ===== -->
+<section class="slide" id="s29" style="background: var(--bg-blue);">
+  <div class="deco" style="width:500px;height:500px;background:rgba(59,130,246,0.06);top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+  <div class="slide-inner stagger" style="text-align:center;">
+    <h1 style="font-size:clamp(3rem,7vw,5rem);font-weight:900;letter-spacing:-0.03em;color:var(--text-900);">
+      The End
+    </h1>
+    <p style="margin-top:16px;font-size:0.95rem;color:var(--text-400);">C3 · 多Skill编排：让Agent做复杂任务</p>
+  </div>
+  <span class="page-num">29 / 29</span>
+</section>
+
+<script>
+const nav = document.getElementById('slideNav');
+for (let i = 1; i <= 29; i++) {
+  const a = document.createElement('a');
+  a.href = '#s' + i;
+  a.dataset.slide = i;
+  nav.appendChild(a);
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.slide-nav a').forEach(a => a.classList.remove('active'));
+      const active = document.querySelector(`.slide-nav a[href="#${id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.slide').forEach(s => observer.observe(s));
+
+document.addEventListener('keydown', e => {
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  slides.forEach((s, i) => {
+    const rect = s.getBoundingClientRect();
+    if (rect.top >= -100 && rect.top < window.innerHeight / 2) current = i;
+  });
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') && current < slides.length - 1) {
+    e.preventDefault();
+    slides[current + 1].scrollIntoView({ behavior: 'smooth' });
+  }
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && current > 0) {
+    e.preventDefault();
+    slides[current - 1].scrollIntoView({ behavior: 'smooth' });
+  }
+});
+</script>
+</body>
+</html>
