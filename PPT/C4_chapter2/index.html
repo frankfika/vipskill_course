@@ -150,7 +150,7 @@
       讲师：陈放
     </p>
     <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-      <span class="pill">code-explainer Skill（手动）</span>
+      <span class="pill">xhs-writer Skill（手动）</span>
       <span class="pill">weather-outfit Skill（skill-creator）</span>
     </div>
   </div>
@@ -164,9 +164,9 @@
     <h2 style="margin-bottom:28px">今天你会做出这两个 Skill</h2>
     <div class="vs-container">
       <div class="card" style="border-top:3px solid var(--blue-500)">
-        <h3 style="margin-bottom:12px;color:var(--blue-600)">成果 1：代码解释器</h3>
+        <h3 style="margin-bottom:12px;color:var(--blue-600)">成果 1：小红书文案助手</h3>
         <div style="background:var(--bg-gray);border-radius:10px;padding:16px;margin-bottom:12px">
-          <p style="font-family:monospace;font-size:0.85rem;color:var(--text-700)">~/.claude/skills/code-explainer/<br>&nbsp;&nbsp;SKILL.md</p>
+          <p style="font-family:monospace;font-size:0.85rem;color:var(--text-700)">~/.claude/skills/xhs-writer/<br>&nbsp;&nbsp;SKILL.md</p>
         </div>
         <p>一个文件，3 分钟写完</p>
         <span class="tag tag-green" style="margin-top:12px">手动编写</span>
@@ -233,9 +233,9 @@
         <h3 style="margin-bottom:12px;color:var(--blue-600)">Frontmatter — 触发开关</h3>
         <div class="code-block" style="font-size:0.85rem">
           <span class="comment">---</span><br>
-          <span class="key">name:</span> <span class="string">code-explainer</span><br>
+          <span class="key">name:</span> <span class="string">xhs-writer</span><br>
           <span class="key">description:</span> <span class="string">|</span><br>
-          &nbsp;&nbsp;<span class="string">当用户请求解释代码时触发...</span><br>
+          &nbsp;&nbsp;<span class="string">当用户请求写小红书文案时触发...</span><br>
           <span class="comment">---</span>
         </div>
         <p style="margin-top:12px"><strong style="color:var(--blue-600)">description</strong> 是最关键的字段——它决定 Skill 什么时候被触发</p>
@@ -243,12 +243,12 @@
       <div class="card" style="border-top:3px solid var(--purple-500)">
         <h3 style="margin-bottom:12px;color:var(--purple-500)">正文 — 执行逻辑</h3>
         <div class="code-block" style="font-size:0.85rem">
-          <span class="heading"># 代码解释器</span><br><br>
+          <span class="heading"># 小红书文案助手</span><br><br>
           <span class="heading">## 工作流程</span><br>
-          <span class="string">1. 识别代码语言</span><br>
-          <span class="string">2. 逐层解释</span><br><br>
+          <span class="string">1. 确认主题和风格</span><br>
+          <span class="string">2. 生成标题和正文</span><br><br>
           <span class="heading">## 输出格式</span><br>
-          <span class="string">概览 → 逐行解析 → 要点</span>
+          <span class="string">标题 → 正文 → 标签</span>
         </div>
         <p style="margin-top:12px">工作流程 + 输出格式 + 注意事项</p>
       </div>
@@ -267,13 +267,13 @@
         <h3 style="color:var(--green-500);margin-bottom:16px">✅ 好的写法</h3>
         <div class="code-block" style="border:2px solid var(--green-500)">
           <span class="key">description:</span> <span class="string">|</span><br>
-          &nbsp;&nbsp;<span class="string">当用户请求解释代码、</span><br>
-          &nbsp;&nbsp;<span class="string">说明代码逻辑、</span><br>
-          &nbsp;&nbsp;<span class="string">分析代码含义时触发。</span><br>
+          &nbsp;&nbsp;<span class="string">当用户请求写小红书文案、</span><br>
+          &nbsp;&nbsp;<span class="string">生成种草笔记、</span><br>
+          &nbsp;&nbsp;<span class="string">写自媒体文案时触发。</span><br>
           &nbsp;&nbsp;<span class="string">触发词包括：</span><br>
-          &nbsp;&nbsp;<span class="string">解释这段代码、</span><br>
-          &nbsp;&nbsp;<span class="string">这段代码什么意思、</span><br>
-          &nbsp;&nbsp;<span class="string">帮我看看这段代码。</span>
+          &nbsp;&nbsp;<span class="string">帮我写篇小红书、</span><br>
+          &nbsp;&nbsp;<span class="string">写个种草文案、</span><br>
+          &nbsp;&nbsp;<span class="string">帮我发小红书。</span>
         </div>
         <p style="margin-top:12px;color:var(--green-500);font-weight:600">写"用户会怎么说"</p>
       </div>
@@ -282,7 +282,7 @@
         <h3 style="color:var(--red-500);margin-bottom:16px">❌ 不好的写法</h3>
         <div class="code-block" style="border:2px solid var(--red-500)">
           <span class="key">description:</span> <span class="string">|</span><br>
-          &nbsp;&nbsp;<span class="string">一个代码解释工具。</span>
+          &nbsp;&nbsp;<span class="string">一个小红书文案工具。</span>
         </div>
         <p style="margin-top:12px;color:var(--red-500);font-weight:600">只写功能描述，触发率低</p>
       </div>
@@ -306,7 +306,7 @@
           <span class="num" style="background:var(--blue-500)">1</span>
           <h3>手动写最简 Skill</h3>
         </div>
-        <p>code-explainer · 13 分钟</p>
+        <p>xhs-writer · 13 分钟</p>
         <p style="margin-top:8px;font-size:0.82rem;color:var(--text-400)">理解原理</p>
       </div>
       <div class="card" style="min-width:280px;border-top:3px solid var(--purple-500);text-align:left">
@@ -328,16 +328,18 @@
   <div class="slide-inner stagger">
     <span class="tag tag-blue" style="margin-bottom:16px">Part 1 · 手动编写</span>
     <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
-    <h2 style="margin-bottom:28px">Step 1：创建目录</h2>
+    <h2 style="margin-bottom:28px">Step 1：创建目录和文件</h2>
     <div class="code-block" style="font-size:1.05rem;line-height:2.2">
       <span class="comment"># 进入 skills 目录</span><br>
       <span class="keyword">cd</span> ~/.claude/skills<br><br>
-      <span class="comment"># 创建 code-explainer 目录</span><br>
-      <span class="keyword">mkdir</span> -p code-explainer
+      <span class="comment"># 创建 xhs-writer 目录</span><br>
+      <span class="keyword">mkdir</span> -p xhs-writer<br><br>
+      <span class="comment"># 创建 SKILL.md 文件</span><br>
+      <span class="keyword">touch</span> xhs-writer/SKILL.md
       <span class="code-label">BASH</span>
     </div>
     <div class="quote-bar" style="margin-top:28px">
-      <p style="color:var(--text-700)">就一个文件夹，什么都不用多建。</p>
+      <p style="color:var(--text-700)">一个文件夹 + 一个 SKILL.md，接下来往里面写内容。</p>
     </div>
   </div>
   <span class="page-num">07 / 20</span>
@@ -351,11 +353,11 @@
     <h2 style="margin-bottom:28px">Step 2：写 Frontmatter</h2>
     <div class="code-block" style="font-size:0.95rem;line-height:2">
       <span class="comment">---</span><br>
-      <span class="key">name:</span> <span class="string">code-explainer</span><br>
+      <span class="key">name:</span> <span class="string">xhs-writer</span><br>
       <span class="key">description:</span> <span class="string">|</span><br>
-      &nbsp;&nbsp;<span class="string">当用户请求解释代码、说明代码逻辑、分析代码含义时触发。</span><br>
-      &nbsp;&nbsp;<span class="string">触发词包括：解释这段代码、这段代码什么意思、代码解读、</span><br>
-      &nbsp;&nbsp;<span class="string">帮我看看这段代码、分析一下这个函数、这个方法是干什么的。</span><br>
+      &nbsp;&nbsp;<span class="string">当用户请求写小红书文案、生成种草笔记、写自媒体文案时触发。</span><br>
+      &nbsp;&nbsp;<span class="string">触发词包括：帮我写篇小红书、写个种草文案、小红书笔记、</span><br>
+      &nbsp;&nbsp;<span class="string">帮我发小红书、写个探店文案、生成一篇推广文案。</span><br>
       <span class="comment">---</span>
       <span class="code-label">SKILL.md</span>
     </div>
@@ -373,18 +375,18 @@
     <span class="tag tag-red" style="margin-bottom:16px;margin-left:8px">LIVE</span>
     <h2 style="margin-bottom:28px">Step 3：写工作流程 + 输出格式</h2>
     <div class="code-block" style="font-size:0.88rem;line-height:1.9">
-      <span class="heading"># 代码解释器</span><br><br>
+      <span class="heading"># 小红书文案助手</span><br><br>
       <span class="heading">## 工作流程</span><br>
-      <span class="string">1. 识别用户提供的代码片段及其编程语言</span><br>
-      <span class="string">2. 按照输出格式，从整体到细节逐层解释</span><br>
-      <span class="string">3. 如果代码有明显问题或优化空间，在最后指出</span><br><br>
+      <span class="string">1. 确认用户想写的主题和目标受众</span><br>
+      <span class="string">2. 按照输出格式，生成标题 + 正文 + 标签</span><br>
+      <span class="string">3. 如果用户不满意，根据反馈调整风格</span><br><br>
       <span class="heading">## 输出格式</span><br>
-      <span class="heading">### <span class="emoji">📋</span> 概览</span><br>
-      <span class="string">用一句话说明这段代码的整体功能。</span><br><br>
-      <span class="heading">### <span class="emoji">🔍</span> 逐行解析</span><br>
-      <span class="string">按逻辑块解释代码。</span><br><br>
-      <span class="heading">### <span class="emoji">⚡</span> 要点提示</span><br>
-      <span class="string">列出 1-3 个值得注意的点。</span>
+      <span class="heading">### <span class="emoji">✨</span> 标题（3 个备选）</span><br>
+      <span class="string">带 emoji，口语化，有吸引力。</span><br><br>
+      <span class="heading">### <span class="emoji">📝</span> 正文</span><br>
+      <span class="string">300-500 字，分段清晰，带 emoji 点缀。</span><br><br>
+      <span class="heading">### <span class="emoji">🏷️</span> 标签</span><br>
+      <span class="string">5-10 个相关话题标签。</span>
       <span class="code-label">SKILL.md</span>
     </div>
     <div class="quote-bar" style="margin-top:20px">
@@ -404,19 +406,19 @@
       <div>
         <h3 style="margin-bottom:16px;color:var(--green-500)">✅ 应该触发</h3>
         <div class="card" style="margin-bottom:12px;border-left:3px solid var(--green-500)">
-          <p style="color:var(--text-700);font-weight:500">"解释一下这段代码"</p>
-          <p style="font-size:0.82rem;margin-top:4px">+ fibonacci 函数</p>
+          <p style="color:var(--text-700);font-weight:500">"帮我写篇小红书，主题是周末露营"</p>
+          <p style="font-size:0.82rem;margin-top:4px">→ 生成标题 + 正文 + 标签</p>
         </div>
         <div class="card" style="border-left:3px solid var(--green-500)">
-          <p style="color:var(--text-700);font-weight:500">"这个函数是干什么的？"</p>
-          <p style="font-size:0.82rem;margin-top:4px">+ debounce 函数</p>
+          <p style="color:var(--text-700);font-weight:500">"写个探店文案，一家日料店"</p>
+          <p style="font-size:0.82rem;margin-top:4px">→ 同样触发，换了场景</p>
         </div>
       </div>
       <div>
         <h3 style="margin-bottom:16px;color:var(--red-500)">❌ 不应该触发</h3>
         <div class="card" style="border-left:3px solid var(--red-500)">
-          <p style="color:var(--text-700);font-weight:500">"帮我写一个排序函数"</p>
-          <p style="font-size:0.82rem;margin-top:4px">这是"写代码"，不是"解释代码"</p>
+          <p style="color:var(--text-700);font-weight:500">"帮我写一封工作邮件"</p>
+          <p style="font-size:0.82rem;margin-top:4px">这是"写邮件"，不是"写小红书"</p>
         </div>
         <div style="background:var(--bg-gray);border-radius:10px;padding:16px;margin-top:16px">
           <p style="color:var(--text-500);font-size:0.85rem">如果没触发？刚好拿来讲 description 调试——加更多触发词试试</p>
